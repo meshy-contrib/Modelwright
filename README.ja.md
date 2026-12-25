@@ -24,7 +24,7 @@
 
 AI で生成したモデルは、そのままではなかなか使えません。ポリゴン数が多すぎる、LOD もコライダーもない、サイズやピボットが合っていない。そのうえエンジンに取り込んでから、マテリアルやプレハブを自分で作ることになります。Modelwright は、生成、ポリゴン削減、リギング、モーション付け、Unity への送信までを 1 つのウィンドウにまとめました。
 
-無料です。生成はクラウドで行い、自分の API キー（Tripo / Meshy / Tencent Hunyuan）を使います。モデルの重みをダウンロードする必要はありません。キーがなくても、内蔵のデモサービスでひととおりの流れを試せます。
+無料で、ソースコードも公開しています。生成はクラウドで行い、自分の API キー（Tripo / Meshy / Tencent Hunyuan）を使います。モデルの重みをダウンロードする必要はありません。キーがなくても、内蔵のデモサービスでひととおりの流れを試せます。
 
 Windows 10 / 11 対応。対応エンジンは今のところ Unity のみです。
 
@@ -134,6 +134,76 @@ Unity を使わない遊び方もあります。ブラウザーで遊べる小�
 
 バグや要望は [Issues](https://github.com/chenyihang98-pixel/Modelwright/issues) へどうぞ。バージョンと再現手順を書いて、できればログも添えてください（「設定 → 言語とバージョン情報 → ログフォルダーを開く」。キーは含まれません）。
 
+## ソースコード
+
+デスクトップアプリと Unity プラグインのソースコードは、このリポジトリにあります。
+
+### 実行
+
+Node.js 22.12 以降が必要です。
+
+```powershell
+npm ci
+npm run dev
+```
+
+初回起動時に、生成サービスの選択と Unity プロジェクトの接続を行います。スキップもできます。
+
+インストール済みの Modelwright と分けて開発するときは、専用のデータフォルダーを指定します。
+
+```powershell
+$env:M3D_USER_DATA = "D:\modelwright-dev-data"; npm run dev
+```
+
+### チェックとテスト
+
+```powershell
+npm run typecheck
+npm test
+npm run check:plugin
+```
+
+Unity プラグインのファイルを変更したら、プラグインのバージョンを上げてから `node unity/tools/gen-package-files.mjs` を実行します。
+
+### ビルド
+
+```powershell
+npm run dist
+npm run dist:languages
+```
+
+`dist` はインストーラー、ポータブル版、zip を `dist/` に出力します。`dist:languages` で英語版と日本語版のインストーラーを追加します。ソースからビルドしたパッケージに自動更新はありません。
+
+### 構成
+
+```
+src/main          メインプロセス：設定、データベース、ネットワーク、タスク、アセットライブラリ、Unity 接続
+  core/providers    クラウドサービス：3D（Tripo、Meshy、Hunyuan、デモ）、画像、LLM
+  core/jobs         キュー、費用、ダウンロード、再開
+  core/library      アセットライブラリ：バージョン、フォルダー、ごみ箱、インポートとエクスポート
+  core/unity        プロジェクトの検出、プラグインのインストール、モデルの送信
+  workers/mesh      メッシュ処理：ポリゴン削減、LOD、コライダー、スキンウェイト
+src/renderer/src  画面：React + three.js
+  viewer            モデルのプレビュー、モーション、テクスチャの修正
+  features          各ページ
+src/shared        両側で使う型、IPC の取り決め、モーションとメッシュのアルゴリズム
+src/preload       プリロードスクリプト
+unity/            Unity プラグイン com.modelwright.bridge とチェックツール
+resources/        デモモデルとアイコン
+build/            インストーラーのスクリプト、ビルド用プラグイン
+scripts/          デモモデルとアイコンの生成、サードパーティ製ランタイムファイルの同期
+tests/            単体テスト
+docs/             紹介ページ、スクリーンショット、コードの案内（中国語）
+```
+
+コードの案内は [docs/结构说明.md](docs/结构说明.md)（中国語）にあります。主な処理の流れ、不具合の調べ始め、変更する場所をまとめています。
+
+### サードパーティのファイル
+
+背景除去モデル `u2netp.onnx`、ONNX Runtime、Draco と Basis のデコーダーは `src/renderer/public` にあります。依存パッケージを更新したら `scripts/fetch-models.mjs` と `scripts/copy-three-decoders.mjs` で同期します。`resources/demo` のデモモデルは `scripts/make-fixtures.mjs` で生成しています。
+
+ルートの `THIRD-PARTY-NOTICES.txt` はビルド時に書き出されるファイル（`out/THIRD-PARTY-NOTICES.txt`）です。依存パッケージが変わったら差し替えます。
+
 ## ライセンス
 
-Modelwright は無料で使えます。詳しくは [ライセンス](LICENSE-ja.txt) をご覧ください。同梱しているサードパーティ製コンポーネントは [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt) にまとめています。
+Modelwright は無料のオープンソースソフトウェアで、[MIT ライセンス](LICENSE) で公開しています。同梱しているサードパーティ製コンポーネントは [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt) にまとめています。`docs` にあるクジラ娘（大肥鱼）の画像は MIT ライセンスの対象外で、CC BY-NC-SA 4.0 です（[クジラ娘のアセットライブラリ](https://github.com/TreapGoGo/deepseek-whale-girl)より）。

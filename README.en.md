@@ -24,7 +24,7 @@
 
 A model fresh out of an AI generator is rarely ready to use: too many polygons, no LODs, no colliders, the wrong size and pivot, and you still have to drag it into the engine and build materials and a prefab by hand. Modelwright strings all of that together — generate, decimate, rig, animate, send to Unity — in one window.
 
-It's free. Generation runs in the cloud with your own API key (Tripo, Meshy or Tencent Hunyuan), so there are no model weights to download. No key yet? The built-in demo provider lets you walk through the whole flow first.
+It's free and open source. Generation runs in the cloud with your own API key (Tripo, Meshy or Tencent Hunyuan), so there are no model weights to download. No key yet? The built-in demo provider lets you walk through the whole flow first.
 
 Windows 10 / 11. Unity is the only engine supported for now.
 
@@ -134,6 +134,76 @@ Settings → Asset library → "Where files live" shows how much each place take
 
 Bugs and ideas go to [Issues](https://github.com/chenyihang98-pixel/Modelwright/issues). Include the version and the steps, and attach the log if you can (Settings → Language & about → "Open the log folder"; it contains no keys).
 
+## Source
+
+This repository holds the source of the desktop app and the Unity plugin.
+
+### Run
+
+Needs Node.js 22.12 or later.
+
+```powershell
+npm ci
+npm run dev
+```
+
+The first start asks you to choose a provider and connect a Unity project. You can skip both.
+
+To keep a development copy apart from an installed Modelwright, give it a data folder of its own:
+
+```powershell
+$env:M3D_USER_DATA = "D:\modelwright-dev-data"; npm run dev
+```
+
+### Check and test
+
+```powershell
+npm run typecheck
+npm test
+npm run check:plugin
+```
+
+After changing files of the Unity plugin, raise its version and run `node unity/tools/gen-package-files.mjs`.
+
+### Build
+
+```powershell
+npm run dist
+npm run dist:languages
+```
+
+`dist` writes the installer, the portable exe and the zip to `dist/`. `dist:languages` adds the English and Japanese installers. Packages built from source don't update themselves.
+
+### Layout
+
+```
+src/main          main process: settings, database, network, jobs, asset library, Unity connection
+  core/providers    cloud services: 3D (Tripo, Meshy, Hunyuan, demo), images, LLMs
+  core/jobs         queue, costs, downloads, resuming
+  core/library      asset library: versions, folders, trash, import and export
+  core/unity        finding projects, installing the plugin, sending models
+  workers/mesh      mesh processing: reduction, LODs, colliders, skin weights
+src/renderer/src  interface: React + three.js
+  viewer            model preview, motions, texture painting
+  features          the pages
+src/shared        types, IPC contract, motion and mesh algorithms used by both sides
+src/preload       preload script
+unity/            Unity plugin com.modelwright.bridge and its check tools
+resources/        demo models and icons
+build/            installer scripts, build plugins
+scripts/          generate demo models and icons, sync third-party runtime files
+tests/            unit tests
+docs/             website, screenshots and the code map (Chinese)
+```
+
+The code map, in Chinese, is [docs/结构说明.md](docs/结构说明.md): main flows, where to look when something breaks, what to change where.
+
+### Third-party files
+
+The background-removal model `u2netp.onnx`, ONNX Runtime and the Draco and Basis decoders are in `src/renderer/public`. After upgrading those dependencies, sync them with `scripts/fetch-models.mjs` and `scripts/copy-three-decoders.mjs`. The demo models in `resources/demo` come from `scripts/make-fixtures.mjs`.
+
+`THIRD-PARTY-NOTICES.txt` in the root is written by the build (`out/THIRD-PARTY-NOTICES.txt`). Replace it when the dependencies change.
+
 ## License
 
-Modelwright is free to use; see the [license](LICENSE-en.txt) for details. Third-party components are listed in [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt).
+Modelwright is free and open source under the [MIT license](LICENSE). Third-party components are listed in [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt). The images of the whale girl (大肥鱼) in `docs` are not under MIT: they are CC BY-NC-SA 4.0, from the [whale girl asset library](https://github.com/TreapGoGo/deepseek-whale-girl).

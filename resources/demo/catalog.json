@@ -1,0 +1,1362 @@
+{
+  "schema": 1,
+  "generator": "scripts/make-fixtures.mjs",
+  "models": [
+    {
+      "slug": "wooden-crate",
+      "file": "models/wooden-crate.glb",
+      "name": {
+        "zh": "木箱",
+        "en": "Wooden Crate",
+        "ja": "木箱"
+      },
+      "category": "prop",
+      "assetType": "prop_medium",
+      "keywords": {
+        "zh": [
+          "木箱",
+          "箱子",
+          "板条箱",
+          "货箱",
+          "道具"
+        ],
+        "en": [
+          "crate",
+          "box",
+          "wooden box",
+          "cargo",
+          "container",
+          "prop"
+        ],
+        "ja": [
+          "木箱",
+          "箱",
+          "コンテナ",
+          "小道具"
+        ]
+      },
+      "tier": "lowpoly",
+      "triangles": 2604,
+      "vertices": 2328,
+      "rigged": false,
+      "joints": 0,
+      "animations": [],
+      "size": [
+        0.824,
+        0.8,
+        0.824
+      ],
+      "bounds": {
+        "min": [
+          -0.412,
+          0,
+          -0.412
+        ],
+        "max": [
+          0.412,
+          0.8,
+          0.412
+        ]
+      },
+      "bytes": 348740,
+      "textures": [
+        {
+          "name": "WoodenCrate_BaseColor",
+          "mime": "image/jpeg",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "name": "WoodenCrate_MetallicRoughness",
+          "mime": "image/png",
+          "width": 512,
+          "height": 512
+        },
+        {
+          "name": "WoodenCrate_Normal",
+          "mime": "image/jpeg",
+          "width": 512,
+          "height": 512
+        }
+      ]
+    },
+    {
+      "slug": "barrel",
+      "file": "models/barrel.glb",
+      "name": {
+        "zh": "木桶",
+        "en": "Barrel",
+        "ja": "木の樽"
+      },
+      "category": "prop",
+      "assetType": "prop_medium",
+      "keywords": {
+        "zh": [
+          "木桶",
+          "酒桶",
+          "桶",
+          "橡木桶",
+          "道具"
+        ],
+        "en": [
+          "barrel",
+          "cask",
+          "keg",
+          "wine barrel",
+          "prop"
+        ],
+        "ja": [
+          "樽",
+          "ワイン樽",
+          "小道具"
+        ]
+      },
+      "tier": "lowpoly",
+      "triangles": 1864,
+      "vertices": 1587,
+      "rigged": false,
+      "joints": 0,
+      "animations": [],
+      "size": [
+        0.72,
+        0.95,
+        0.72
+      ],
+      "bounds": {
+        "min": [
+          -0.36,
+          0,
+          -0.36
+        ],
+        "max": [
+          0.36,
+          0.95,
+          0.36
+        ]
+      },
+      "bytes": 329020,
+      "textures": [
+        {
+          "name": "Barrel_BaseColor",
+          "mime": "image/jpeg",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "name": "Barrel_MetallicRoughness",
+          "mime": "image/png",
+          "width": 512,
+          "height": 512
+        },
+        {
+          "name": "Barrel_Normal",
+          "mime": "image/jpeg",
+          "width": 512,
+          "height": 512
+        }
+      ]
+    },
+    {
+      "slug": "sword",
+      "file": "models/sword.glb",
+      "name": {
+        "zh": "长剑",
+        "en": "Longsword",
+        "ja": "ロングソード"
+      },
+      "category": "weapon",
+      "assetType": "weapon",
+      "keywords": {
+        "zh": [
+          "剑",
+          "长剑",
+          "宝剑",
+          "武器",
+          "骑士剑",
+          "刀剑"
+        ],
+        "en": [
+          "sword",
+          "longsword",
+          "blade",
+          "weapon",
+          "knight sword"
+        ],
+        "ja": [
+          "剣",
+          "ソード",
+          "刀",
+          "武器"
+        ]
+      },
+      "tier": "lowpoly",
+      "triangles": 1054,
+      "vertices": 801,
+      "rigged": false,
+      "joints": 0,
+      "animations": [],
+      "size": [
+        0.3024,
+        1.04,
+        0.062
+      ],
+      "bounds": {
+        "min": [
+          -0.1512,
+          0,
+          -0.031
+        ],
+        "max": [
+          0.1512,
+          1.04,
+          0.031
+        ]
+      },
+      "bytes": 130812,
+      "textures": [
+        {
+          "name": "Sword_BaseColor",
+          "mime": "image/jpeg",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "name": "Sword_MetallicRoughness",
+          "mime": "image/png",
+          "width": 512,
+          "height": 512
+        },
+        {
+          "name": "Sword_Normal",
+          "mime": "image/jpeg",
+          "width": 512,
+          "height": 512
+        }
+      ]
+    },
+    {
+      "slug": "shield",
+      "file": "models/shield.glb",
+      "name": {
+        "zh": "骑士盾",
+        "en": "Knight Shield",
+        "ja": "騎士の盾"
+      },
+      "category": "weapon",
+      "assetType": "weapon",
+      "keywords": {
+        "zh": [
+          "盾",
+          "盾牌",
+          "骑士盾",
+          "防具",
+          "武器"
+        ],
+        "en": [
+          "shield",
+          "knight shield",
+          "heater shield",
+          "armor",
+          "weapon"
+        ],
+        "ja": [
+          "盾",
+          "シールド",
+          "防具",
+          "武器"
+        ]
+      },
+      "tier": "lowpoly",
+      "triangles": 1260,
+      "vertices": 940,
+      "rigged": false,
+      "joints": 0,
+      "animations": [],
+      "size": [
+        0.56,
+        0.72,
+        0.1558
+      ],
+      "bounds": {
+        "min": [
+          -0.28,
+          0,
+          -0.0779
+        ],
+        "max": [
+          0.28,
+          0.72,
+          0.0779
+        ]
+      },
+      "bytes": 235672,
+      "textures": [
+        {
+          "name": "Shield_BaseColor",
+          "mime": "image/jpeg",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "name": "Shield_MetallicRoughness",
+          "mime": "image/png",
+          "width": 512,
+          "height": 512
+        },
+        {
+          "name": "Shield_Normal",
+          "mime": "image/jpeg",
+          "width": 512,
+          "height": 512
+        }
+      ]
+    },
+    {
+      "slug": "chair",
+      "file": "models/chair.glb",
+      "name": {
+        "zh": "木椅",
+        "en": "Wooden Chair",
+        "ja": "木の椅子"
+      },
+      "category": "furniture",
+      "assetType": "furniture",
+      "keywords": {
+        "zh": [
+          "椅子",
+          "木椅",
+          "座椅",
+          "家具",
+          "餐椅"
+        ],
+        "en": [
+          "chair",
+          "wooden chair",
+          "seat",
+          "furniture",
+          "dining chair"
+        ],
+        "ja": [
+          "椅子",
+          "いす",
+          "チェア",
+          "家具"
+        ]
+      },
+      "tier": "lowpoly",
+      "triangles": 2648,
+      "vertices": 2186,
+      "rigged": false,
+      "joints": 0,
+      "animations": [],
+      "size": [
+        0.44,
+        0.9574,
+        0.4918
+      ],
+      "bounds": {
+        "min": [
+          -0.22,
+          0,
+          -0.2459
+        ],
+        "max": [
+          0.22,
+          0.9574,
+          0.2459
+        ]
+      },
+      "bytes": 222644,
+      "textures": [
+        {
+          "name": "Chair_BaseColor",
+          "mime": "image/jpeg",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "name": "Chair_MetallicRoughness",
+          "mime": "image/png",
+          "width": 512,
+          "height": 512
+        },
+        {
+          "name": "Chair_Normal",
+          "mime": "image/jpeg",
+          "width": 512,
+          "height": 512
+        }
+      ]
+    },
+    {
+      "slug": "table",
+      "file": "models/table.glb",
+      "name": {
+        "zh": "木桌",
+        "en": "Wooden Table",
+        "ja": "木のテーブル"
+      },
+      "category": "furniture",
+      "assetType": "furniture",
+      "keywords": {
+        "zh": [
+          "桌子",
+          "木桌",
+          "餐桌",
+          "书桌",
+          "家具"
+        ],
+        "en": [
+          "table",
+          "wooden table",
+          "desk",
+          "dining table",
+          "furniture"
+        ],
+        "ja": [
+          "テーブル",
+          "机",
+          "家具"
+        ]
+      },
+      "tier": "lowpoly",
+      "triangles": 2408,
+      "vertices": 1803,
+      "rigged": false,
+      "joints": 0,
+      "animations": [],
+      "size": [
+        1.2,
+        0.75,
+        0.7
+      ],
+      "bounds": {
+        "min": [
+          -0.6,
+          0,
+          -0.35
+        ],
+        "max": [
+          0.6,
+          0.75,
+          0.35
+        ]
+      },
+      "bytes": 257008,
+      "textures": [
+        {
+          "name": "Table_BaseColor",
+          "mime": "image/jpeg",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "name": "Table_MetallicRoughness",
+          "mime": "image/png",
+          "width": 512,
+          "height": 512
+        },
+        {
+          "name": "Table_Normal",
+          "mime": "image/jpeg",
+          "width": 512,
+          "height": 512
+        }
+      ]
+    },
+    {
+      "slug": "tree",
+      "file": "models/tree.glb",
+      "name": {
+        "zh": "苹果树",
+        "en": "Apple Tree",
+        "ja": "リンゴの木"
+      },
+      "category": "nature",
+      "assetType": "foliage",
+      "keywords": {
+        "zh": [
+          "树",
+          "树木",
+          "苹果树",
+          "卡通树",
+          "植物",
+          "自然"
+        ],
+        "en": [
+          "tree",
+          "apple tree",
+          "stylized tree",
+          "plant",
+          "nature",
+          "foliage"
+        ],
+        "ja": [
+          "木",
+          "樹木",
+          "リンゴの木",
+          "植物",
+          "自然"
+        ]
+      },
+      "tier": "lowpoly",
+      "triangles": 3176,
+      "vertices": 6682,
+      "rigged": false,
+      "joints": 0,
+      "animations": [],
+      "size": [
+        2.538,
+        3.5496,
+        2.2882
+      ],
+      "bounds": {
+        "min": [
+          -1.269,
+          0,
+          -1.1441
+        ],
+        "max": [
+          1.269,
+          3.5496,
+          1.1441
+        ]
+      },
+      "bytes": 280604,
+      "textures": [
+        {
+          "name": "AppleTree_BaseColor",
+          "mime": "image/jpeg",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "name": "AppleTree_MetallicRoughness",
+          "mime": "image/png",
+          "width": 512,
+          "height": 512
+        },
+        {
+          "name": "AppleTree_Normal",
+          "mime": "image/jpeg",
+          "width": 512,
+          "height": 512
+        }
+      ]
+    },
+    {
+      "slug": "rock",
+      "file": "models/rock.glb",
+      "name": {
+        "zh": "苔藓岩石",
+        "en": "Mossy Rock",
+        "ja": "苔むした岩"
+      },
+      "category": "nature",
+      "assetType": "prop_large",
+      "keywords": {
+        "zh": [
+          "岩石",
+          "石头",
+          "石块",
+          "苔藓",
+          "自然",
+          "场景"
+        ],
+        "en": [
+          "rock",
+          "stone",
+          "boulder",
+          "mossy rock",
+          "nature",
+          "environment"
+        ],
+        "ja": [
+          "岩",
+          "石",
+          "苔",
+          "自然"
+        ]
+      },
+      "tier": "lowpoly",
+      "triangles": 1920,
+      "vertices": 1557,
+      "rigged": false,
+      "joints": 0,
+      "animations": [],
+      "size": [
+        1.5212,
+        0.7724,
+        1.0857
+      ],
+      "bounds": {
+        "min": [
+          -0.7606,
+          0,
+          -0.5428
+        ],
+        "max": [
+          0.7606,
+          0.7724,
+          0.5428
+        ]
+      },
+      "bytes": 153452,
+      "textures": [
+        {
+          "name": "MossyRock_BaseColor",
+          "mime": "image/jpeg",
+          "width": 1024,
+          "height": 512
+        },
+        {
+          "name": "MossyRock_MetallicRoughness",
+          "mime": "image/png",
+          "width": 512,
+          "height": 256
+        },
+        {
+          "name": "MossyRock_Normal",
+          "mime": "image/jpeg",
+          "width": 512,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "slug": "cottage",
+      "file": "models/cottage.glb",
+      "name": {
+        "zh": "乡间小屋",
+        "en": "Cottage",
+        "ja": "田舎の家"
+      },
+      "category": "building",
+      "assetType": "building",
+      "keywords": {
+        "zh": [
+          "房子",
+          "小屋",
+          "木屋",
+          "房屋",
+          "建筑",
+          "民居",
+          "农舍"
+        ],
+        "en": [
+          "house",
+          "cottage",
+          "hut",
+          "cabin",
+          "building",
+          "home",
+          "village"
+        ],
+        "ja": [
+          "家",
+          "小屋",
+          "コテージ",
+          "建物",
+          "民家"
+        ]
+      },
+      "tier": "lowpoly",
+      "triangles": 2132,
+      "vertices": 1992,
+      "rigged": false,
+      "joints": 0,
+      "animations": [],
+      "size": [
+        4.0777,
+        4.65,
+        4.73
+      ],
+      "bounds": {
+        "min": [
+          -2.0388,
+          0,
+          -2.365
+        ],
+        "max": [
+          2.0388,
+          4.65,
+          2.365
+        ]
+      },
+      "bytes": 353008,
+      "textures": [
+        {
+          "name": "Cottage_BaseColor",
+          "mime": "image/jpeg",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "name": "Cottage_MetallicRoughness",
+          "mime": "image/png",
+          "width": 512,
+          "height": 512
+        },
+        {
+          "name": "Cottage_Normal",
+          "mime": "image/jpeg",
+          "width": 512,
+          "height": 512
+        },
+        {
+          "name": "Cottage_Emissive",
+          "mime": "image/png",
+          "width": 512,
+          "height": 512
+        }
+      ]
+    },
+    {
+      "slug": "rocket",
+      "file": "models/rocket.glb",
+      "name": {
+        "zh": "小火箭",
+        "en": "Toy Rocket",
+        "ja": "おもちゃのロケット"
+      },
+      "category": "vehicle",
+      "assetType": "vehicle",
+      "keywords": {
+        "zh": [
+          "火箭",
+          "飞船",
+          "宇宙飞船",
+          "载具",
+          "航天",
+          "太空"
+        ],
+        "en": [
+          "rocket",
+          "spaceship",
+          "spacecraft",
+          "vehicle",
+          "space",
+          "ship"
+        ],
+        "ja": [
+          "ロケット",
+          "宇宙船",
+          "乗り物",
+          "宇宙"
+        ]
+      },
+      "tier": "lowpoly",
+      "triangles": 2224,
+      "vertices": 1516,
+      "rigged": false,
+      "joints": 0,
+      "animations": [],
+      "size": [
+        1.1243,
+        2.335,
+        1.1243
+      ],
+      "bounds": {
+        "min": [
+          -0.5621,
+          0,
+          -0.5621
+        ],
+        "max": [
+          0.5621,
+          2.335,
+          0.5621
+        ]
+      },
+      "bytes": 220752,
+      "textures": [
+        {
+          "name": "Rocket_BaseColor",
+          "mime": "image/jpeg",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "name": "Rocket_MetallicRoughness",
+          "mime": "image/png",
+          "width": 512,
+          "height": 512
+        },
+        {
+          "name": "Rocket_Normal",
+          "mime": "image/jpeg",
+          "width": 512,
+          "height": 512
+        }
+      ]
+    },
+    {
+      "slug": "donut",
+      "file": "models/donut.glb",
+      "name": {
+        "zh": "甜甜圈",
+        "en": "Donut",
+        "ja": "ドーナツ"
+      },
+      "category": "food",
+      "assetType": "food",
+      "keywords": {
+        "zh": [
+          "甜甜圈",
+          "甜点",
+          "面包圈",
+          "食物",
+          "点心",
+          "蛋糕"
+        ],
+        "en": [
+          "donut",
+          "doughnut",
+          "dessert",
+          "food",
+          "pastry",
+          "sweet"
+        ],
+        "ja": [
+          "ドーナツ",
+          "スイーツ",
+          "お菓子",
+          "食べ物"
+        ]
+      },
+      "tier": "lowpoly",
+      "triangles": 2448,
+      "vertices": 2126,
+      "rigged": false,
+      "joints": 0,
+      "animations": [],
+      "size": [
+        0.1017,
+        0.0423,
+        0.1021
+      ],
+      "bounds": {
+        "min": [
+          -0.0508,
+          0,
+          -0.0511
+        ],
+        "max": [
+          0.0508,
+          0.0423,
+          0.0511
+        ]
+      },
+      "bytes": 135868,
+      "textures": [
+        {
+          "name": "Donut_BaseColor",
+          "mime": "image/jpeg",
+          "width": 512,
+          "height": 512
+        },
+        {
+          "name": "Donut_MetallicRoughness",
+          "mime": "image/png",
+          "width": 512,
+          "height": 512
+        },
+        {
+          "name": "Donut_Normal",
+          "mime": "image/jpeg",
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "slug": "gear",
+      "file": "models/gear.glb",
+      "name": {
+        "zh": "黄铜齿轮",
+        "en": "Brass Gear",
+        "ja": "真鍮の歯車"
+      },
+      "category": "machine",
+      "assetType": "prop_small",
+      "keywords": {
+        "zh": [
+          "齿轮",
+          "机械",
+          "零件",
+          "黄铜",
+          "蒸汽朋克",
+          "机器"
+        ],
+        "en": [
+          "gear",
+          "cog",
+          "cogwheel",
+          "mechanical",
+          "machine part",
+          "steampunk"
+        ],
+        "ja": [
+          "歯車",
+          "ギア",
+          "機械",
+          "部品",
+          "スチームパンク"
+        ]
+      },
+      "tier": "lowpoly",
+      "triangles": 1360,
+      "vertices": 1620,
+      "rigged": false,
+      "joints": 0,
+      "animations": [],
+      "size": [
+        0.3985,
+        0.3961,
+        0.092
+      ],
+      "bounds": {
+        "min": [
+          -0.1993,
+          0,
+          -0.046
+        ],
+        "max": [
+          0.1993,
+          0.3961,
+          0.046
+        ]
+      },
+      "bytes": 272848,
+      "textures": [
+        {
+          "name": "Gear_BaseColor",
+          "mime": "image/jpeg",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "name": "Gear_MetallicRoughness",
+          "mime": "image/png",
+          "width": 512,
+          "height": 512
+        },
+        {
+          "name": "Gear_Normal",
+          "mime": "image/jpeg",
+          "width": 512,
+          "height": 512
+        }
+      ]
+    },
+    {
+      "slug": "knot-sculpture",
+      "file": "models/knot-sculpture.glb",
+      "name": {
+        "zh": "环结雕塑",
+        "en": "Knot Sculpture",
+        "ja": "結び目の彫刻"
+      },
+      "category": "abstract",
+      "assetType": "prop_medium",
+      "keywords": {
+        "zh": [
+          "雕塑",
+          "抽象",
+          "环结",
+          "艺术品",
+          "摆件",
+          "装饰"
+        ],
+        "en": [
+          "sculpture",
+          "abstract",
+          "torus knot",
+          "art",
+          "ornament",
+          "statue"
+        ],
+        "ja": [
+          "彫刻",
+          "抽象",
+          "オブジェ",
+          "装飾"
+        ]
+      },
+      "tier": "lowpoly",
+      "triangles": 4284,
+      "vertices": 2485,
+      "rigged": false,
+      "joints": 0,
+      "animations": [],
+      "size": [
+        0.952,
+        1.2636,
+        0.4472
+      ],
+      "bounds": {
+        "min": [
+          -0.476,
+          0,
+          -0.2236
+        ],
+        "max": [
+          0.476,
+          1.2636,
+          0.2236
+        ]
+      },
+      "bytes": 285708,
+      "textures": [
+        {
+          "name": "KnotSculpture_BaseColor",
+          "mime": "image/jpeg",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "name": "KnotSculpture_MetallicRoughness",
+          "mime": "image/png",
+          "width": 512,
+          "height": 512
+        },
+        {
+          "name": "KnotSculpture_Normal",
+          "mime": "image/jpeg",
+          "width": 512,
+          "height": 512
+        }
+      ]
+    },
+    {
+      "slug": "robot",
+      "file": "models/robot.glb",
+      "name": {
+        "zh": "小机器人",
+        "en": "Little Robot",
+        "ja": "小さなロボット"
+      },
+      "category": "character",
+      "assetType": "character_humanoid",
+      "keywords": {
+        "zh": [
+          "机器人",
+          "角色",
+          "人形",
+          "机甲",
+          "小机器人",
+          "卡通角色"
+        ],
+        "en": [
+          "robot",
+          "character",
+          "humanoid",
+          "mech",
+          "android",
+          "bot"
+        ],
+        "ja": [
+          "ロボット",
+          "キャラクター",
+          "人型",
+          "メカ"
+        ]
+      },
+      "tier": "lowpoly",
+      "triangles": 5324,
+      "vertices": 4051,
+      "rigged": true,
+      "joints": 16,
+      "animations": [
+        "Idle",
+        "Walk",
+        "Wave"
+      ],
+      "size": [
+        0.7764,
+        1.375,
+        0.34
+      ],
+      "bounds": {
+        "min": [
+          -0.3882,
+          0,
+          -0.17
+        ],
+        "max": [
+          0.3882,
+          1.375,
+          0.17
+        ]
+      },
+      "bytes": 371688,
+      "textures": [
+        {
+          "name": "Robot_BaseColor",
+          "mime": "image/jpeg",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "name": "Robot_MetallicRoughness",
+          "mime": "image/png",
+          "width": 512,
+          "height": 512
+        },
+        {
+          "name": "Robot_Normal",
+          "mime": "image/jpeg",
+          "width": 512,
+          "height": 512
+        },
+        {
+          "name": "Robot_Emissive",
+          "mime": "image/png",
+          "width": 512,
+          "height": 512
+        }
+      ]
+    },
+    {
+      "slug": "wizard-hat",
+      "file": "models/wizard-hat.glb",
+      "name": {
+        "zh": "巫师帽",
+        "en": "Wizard Hat",
+        "ja": "魔法使いの帽子"
+      },
+      "category": "clothing",
+      "assetType": "clothing_accessory",
+      "keywords": {
+        "zh": [
+          "帽子",
+          "巫师帽",
+          "魔法帽",
+          "服饰",
+          "法师",
+          "装备"
+        ],
+        "en": [
+          "hat",
+          "wizard hat",
+          "witch hat",
+          "clothing",
+          "mage",
+          "apparel"
+        ],
+        "ja": [
+          "帽子",
+          "魔法使い",
+          "魔女",
+          "衣装"
+        ]
+      },
+      "tier": "lowpoly",
+      "triangles": 1848,
+      "vertices": 1317,
+      "rigged": false,
+      "joints": 0,
+      "animations": [],
+      "size": [
+        0.62,
+        0.552,
+        0.62
+      ],
+      "bounds": {
+        "min": [
+          -0.31,
+          0,
+          -0.31
+        ],
+        "max": [
+          0.31,
+          0.552,
+          0.31
+        ]
+      },
+      "bytes": 208196,
+      "textures": [
+        {
+          "name": "WizardHat_BaseColor",
+          "mime": "image/jpeg",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "name": "WizardHat_MetallicRoughness",
+          "mime": "image/png",
+          "width": 512,
+          "height": 512
+        },
+        {
+          "name": "WizardHat_Normal",
+          "mime": "image/jpeg",
+          "width": 512,
+          "height": 512
+        }
+      ]
+    },
+    {
+      "slug": "chick",
+      "file": "models/chick.glb",
+      "name": {
+        "zh": "小鸡",
+        "en": "Chick",
+        "ja": "ひよこ"
+      },
+      "category": "creature",
+      "assetType": "creature_quadruped",
+      "keywords": {
+        "zh": [
+          "小鸡",
+          "鸡",
+          "小鸟",
+          "动物",
+          "生物",
+          "宠物",
+          "萌宠"
+        ],
+        "en": [
+          "chick",
+          "chicken",
+          "bird",
+          "animal",
+          "creature",
+          "pet",
+          "cute"
+        ],
+        "ja": [
+          "ひよこ",
+          "鳥",
+          "動物",
+          "ペット"
+        ]
+      },
+      "tier": "lowpoly",
+      "triangles": 2432,
+      "vertices": 1793,
+      "rigged": false,
+      "joints": 0,
+      "animations": [],
+      "size": [
+        0.2515,
+        0.3602,
+        0.3174
+      ],
+      "bounds": {
+        "min": [
+          -0.1257,
+          0,
+          -0.1587
+        ],
+        "max": [
+          0.1257,
+          0.3602,
+          0.1587
+        ]
+      },
+      "bytes": 127208,
+      "textures": [
+        {
+          "name": "Chick_BaseColor",
+          "mime": "image/jpeg",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "name": "Chick_MetallicRoughness",
+          "mime": "image/png",
+          "width": 512,
+          "height": 512
+        },
+        {
+          "name": "Chick_Normal",
+          "mime": "image/jpeg",
+          "width": 512,
+          "height": 512
+        }
+      ]
+    },
+    {
+      "slug": "sculpt-highpoly",
+      "file": "models/sculpt-highpoly.glb",
+      "name": {
+        "zh": "青铜胸像（高模）",
+        "en": "Bronze Bust (high-poly)",
+        "ja": "ブロンズの胸像（ハイポリ）"
+      },
+      "category": "prop",
+      "assetType": "prop_medium",
+      "keywords": {
+        "zh": [
+          "雕像",
+          "胸像",
+          "半身像",
+          "高模",
+          "雕刻",
+          "青铜",
+          "人像"
+        ],
+        "en": [
+          "bust",
+          "statue",
+          "sculpt",
+          "high poly",
+          "bronze",
+          "portrait",
+          "head"
+        ],
+        "ja": [
+          "胸像",
+          "彫像",
+          "ハイポリ",
+          "ブロンズ"
+        ]
+      },
+      "tier": "highpoly",
+      "triangles": 250000,
+      "vertices": 126252,
+      "rigged": false,
+      "joints": 0,
+      "animations": [],
+      "size": [
+        0.4457,
+        0.532,
+        0.2639
+      ],
+      "bounds": {
+        "min": [
+          -0.2222,
+          0,
+          -0.1312
+        ],
+        "max": [
+          0.2235,
+          0.532,
+          0.1327
+        ]
+      },
+      "bytes": 7701456,
+      "textures": [
+        {
+          "name": "BronzeBust_BaseColor",
+          "mime": "image/jpeg",
+          "width": 2048,
+          "height": 1024
+        },
+        {
+          "name": "BronzeBust_MetallicRoughness",
+          "mime": "image/png",
+          "width": 1024,
+          "height": 512
+        },
+        {
+          "name": "BronzeBust_Normal",
+          "mime": "image/jpeg",
+          "width": 1024,
+          "height": 512
+        }
+      ]
+    }
+  ]
+}

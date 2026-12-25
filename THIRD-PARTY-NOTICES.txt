@@ -1,124 +1,118 @@
-Modelwright 0.1.0 — third-party notices
+Modelwright 0.1.37 third-party notices
 
-Modelwright is built with the open-source software and models listed below. Each entry names the component,
-its version and licence and the part of the app it is used in, followed by the licence text or notice the
-component is distributed with.
+Modelwright uses the open-source software and models listed below.
+The notices of Electron and Chromium are in LICENSE.electron.txt and LICENSES.chromium.html next to Modelwright.exe.
 
-Electron and Chromium carry their notices in files of their own, next to Modelwright.exe:
-LICENSE.electron.txt and LICENSES.chromium.html.
+CONTENTS (104 components)
 
-CONTENTS — 106 components
-
-  @floating-ui/core 1.8.0 — MIT
-  @floating-ui/dom 1.8.0 — MIT
-  @floating-ui/react-dom 2.1.9 — MIT
-  @floating-ui/utils 0.2.12 — MIT
-  @gltf-transform/core 4.5.1 — MIT
-  @gltf-transform/extensions 4.5.1 — MIT
-  @gltf-transform/functions 4.5.1 — MIT
-  @img/colour 1.1.0 — MIT
-  @img/sharp-win32-x64 0.35.5 — Apache-2.0 AND LGPL-3.0-or-later
-  @radix-ui/number 1.1.3 — MIT
-  @radix-ui/primitive 1.1.7 — MIT
-  @radix-ui/react-alert-dialog 1.1.23 — MIT
-  @radix-ui/react-arrow 1.1.15 — MIT
-  @radix-ui/react-checkbox 1.3.11 — MIT
-  @radix-ui/react-collapsible 1.1.20 — MIT
-  @radix-ui/react-collection 1.1.15 — MIT
-  @radix-ui/react-compose-refs 1.1.5 — MIT
-  @radix-ui/react-context 1.2.2 — MIT
-  @radix-ui/react-context-menu 2.3.7 — MIT
-  @radix-ui/react-dialog 1.1.23 — MIT
-  @radix-ui/react-direction 1.1.4 — MIT
-  @radix-ui/react-dismissable-layer 1.1.19 — MIT
-  @radix-ui/react-dropdown-menu 2.1.24 — MIT
-  @radix-ui/react-focus-guards 1.1.6 — MIT
-  @radix-ui/react-focus-scope 1.1.16 — MIT
-  @radix-ui/react-id 1.1.4 — MIT
-  @radix-ui/react-menu 2.1.24 — MIT
-  @radix-ui/react-popover 1.1.23 — MIT
-  @radix-ui/react-popper 1.3.7 — MIT
-  @radix-ui/react-portal 1.1.17 — MIT
-  @radix-ui/react-presence 1.1.10 — MIT
-  @radix-ui/react-primitive 2.1.10 — MIT
-  @radix-ui/react-progress 1.1.16 — MIT
-  @radix-ui/react-radio-group 1.4.7 — MIT
-  @radix-ui/react-roving-focus 1.1.19 — MIT
-  @radix-ui/react-scroll-area 1.2.18 — MIT
-  @radix-ui/react-select 2.3.7 — MIT
-  @radix-ui/react-separator 1.1.15 — MIT
-  @radix-ui/react-slider 1.4.7 — MIT
-  @radix-ui/react-slot 1.3.3 — MIT
-  @radix-ui/react-switch 1.3.7 — MIT
-  @radix-ui/react-tabs 1.1.21 — MIT
-  @radix-ui/react-toggle 1.1.18 — MIT
-  @radix-ui/react-toggle-group 1.1.19 — MIT
-  @radix-ui/react-toolbar 1.1.19 — MIT
-  @radix-ui/react-tooltip 1.2.16 — MIT
-  @radix-ui/react-use-callback-ref 1.1.4 — MIT
-  @radix-ui/react-use-controllable-state 1.2.6 — MIT
-  @radix-ui/react-use-effect-event 0.0.5 — MIT
-  @radix-ui/react-use-is-hydrated 0.1.3 — MIT
-  @radix-ui/react-use-layout-effect 1.1.4 — MIT
-  @radix-ui/react-use-previous 1.1.4 — MIT
-  @radix-ui/react-use-size 1.1.4 — MIT
-  @radix-ui/react-visually-hidden 1.2.11 — MIT
-  @types/ndarray 1.1.0 — MIT
-  aria-hidden 1.2.6 — MIT
-  Basis Universal texture transcoder — Apache-2.0
-  class-variance-authority 0.7.1 — Apache-2.0
-  clsx 2.1.1 — MIT
-  cwise-compiler 1.1.3 — MIT
-  detect-libc 2.1.2 — Apache-2.0
-  Draco mesh decoder — Apache-2.0
-  draco3dgltf 1.5.7 — Apache-2.0
-  electron-log 5.4.4 — MIT
-  fast-png 8.0.0 — MIT
-  fflate 0.8.3 — MIT
-  get-nonce 1.0.1 — MIT
-  gltf-validator 2.0.0-dev.3.10 — Apache-2.0
-  html-parse-stringify 4.0.1 — MIT
-  i18next 26.4.2 — MIT
-  iobuffer 6.0.1 — MIT
-  iota-array 1.0.0 — MIT
-  is-buffer 1.1.6 — MIT
-  ktx-parse 1.1.0 — MIT
-  lucide-react 1.51.0 — ISC
-  meshoptimizer 1.3.0 — MIT
-  ndarray 1.1.1 — MIT
-  ndarray-lanczos 0.3.0 — MIT
-  ndarray-ops 1.2.2 — MIT
-  ndarray-pixels 5.2.0 — MIT
-  onnxruntime-web 1.30.0 — MIT
-  pinyin-pro 3.29.4 — MIT
-  property-graph 4.1.0 — MIT
-  react 19.3.0 — MIT
-  react-dom 19.3.0 — MIT
-  react-i18next 17.0.15 — MIT
-  react-remove-scroll 2.7.2 — MIT
-  react-remove-scroll-bar 2.3.8 — MIT
-  react-router 7.18.4 — MIT
-  react-style-singleton 2.2.3 — MIT
-  scheduler 0.28.0 — MIT
-  semver 7.8.5 — ISC
-  sharp 0.35.5 — Apache-2.0
-  sonner 2.0.8 — MIT
-  tailwind-merge 3.7.0 — MIT
-  tailwindcss 4.3.3 — MIT
-  three 0.186.1 — MIT
-  tslib 2.8.1 — 0BSD
-  uniq 1.0.1 — MIT
-  use-callback-ref 1.3.3 — MIT
-  use-sidecar 1.1.3 — MIT
-  use-sync-external-store 1.7.0 — MIT
-  U²-Net-P matting model (u2netp.onnx) — Apache-2.0
-  zod 4.6.5 — MIT
-  zstddec (Zstandard decoder) — MIT AND BSD-3-Clause
-  zustand 5.0.15 — MIT
+  @floating-ui/core 1.8.0: MIT
+  @floating-ui/dom 1.8.0: MIT
+  @floating-ui/react-dom 2.1.9: MIT
+  @floating-ui/utils 0.2.12: MIT
+  @gltf-transform/core 4.5.1: MIT
+  @gltf-transform/extensions 4.5.1: MIT
+  @gltf-transform/functions 4.5.1: MIT
+  @img/colour 1.1.0: MIT
+  @img/sharp-win32-x64 0.35.5: Apache-2.0 AND LGPL-3.0-or-later
+  @radix-ui/number 1.1.3: MIT
+  @radix-ui/primitive 1.1.7: MIT
+  @radix-ui/react-alert-dialog 1.1.23: MIT
+  @radix-ui/react-checkbox 1.3.11: MIT
+  @radix-ui/react-collapsible 1.1.20: MIT
+  @radix-ui/react-collection 1.1.15: MIT
+  @radix-ui/react-compose-refs 1.1.5: MIT
+  @radix-ui/react-context 1.2.2: MIT
+  @radix-ui/react-context-menu 2.3.7: MIT
+  @radix-ui/react-dialog 1.1.23: MIT
+  @radix-ui/react-direction 1.1.4: MIT
+  @radix-ui/react-dismissable-layer 1.1.19: MIT
+  @radix-ui/react-dropdown-menu 2.1.24: MIT
+  @radix-ui/react-focus-guards 1.1.6: MIT
+  @radix-ui/react-focus-scope 1.1.16: MIT
+  @radix-ui/react-id 1.1.4: MIT
+  @radix-ui/react-menu 2.1.24: MIT
+  @radix-ui/react-popover 1.1.23: MIT
+  @radix-ui/react-popper 1.3.7: MIT
+  @radix-ui/react-portal 1.1.17: MIT
+  @radix-ui/react-presence 1.1.10: MIT
+  @radix-ui/react-primitive 2.1.10: MIT
+  @radix-ui/react-progress 1.1.16: MIT
+  @radix-ui/react-radio-group 1.4.7: MIT
+  @radix-ui/react-roving-focus 1.1.19: MIT
+  @radix-ui/react-scroll-area 1.2.18: MIT
+  @radix-ui/react-select 2.3.7: MIT
+  @radix-ui/react-separator 1.1.15: MIT
+  @radix-ui/react-slider 1.4.7: MIT
+  @radix-ui/react-slot 1.3.3: MIT
+  @radix-ui/react-switch 1.3.7: MIT
+  @radix-ui/react-tabs 1.1.21: MIT
+  @radix-ui/react-toggle 1.1.18: MIT
+  @radix-ui/react-toggle-group 1.1.19: MIT
+  @radix-ui/react-toolbar 1.1.19: MIT
+  @radix-ui/react-tooltip 1.2.16: MIT
+  @radix-ui/react-use-callback-ref 1.1.4: MIT
+  @radix-ui/react-use-controllable-state 1.2.6: MIT
+  @radix-ui/react-use-effect-event 0.0.5: MIT
+  @radix-ui/react-use-is-hydrated 0.1.3: MIT
+  @radix-ui/react-use-layout-effect 1.1.4: MIT
+  @radix-ui/react-use-previous 1.1.4: MIT
+  @radix-ui/react-use-size 1.1.4: MIT
+  @radix-ui/react-visually-hidden 1.2.11: MIT
+  @types/ndarray 1.1.0: MIT
+  aria-hidden 1.2.6: MIT
+  Basis Universal texture transcoder: Apache-2.0
+  class-variance-authority 0.7.1: Apache-2.0
+  clsx 2.1.1: MIT
+  cwise-compiler 1.1.3: MIT
+  detect-libc 2.1.2: Apache-2.0
+  Draco mesh decoder: Apache-2.0
+  draco3dgltf 1.5.7: Apache-2.0
+  electron-log 5.4.4: MIT
+  fast-png 8.0.0: MIT
+  fflate 0.8.3: MIT
+  get-nonce 1.0.1: MIT
+  gltf-validator 2.0.0-dev.3.10: Apache-2.0
+  i18next 26.4.2: MIT
+  iobuffer 6.0.1: MIT
+  iota-array 1.0.0: MIT
+  is-buffer 1.1.6: MIT
+  ktx-parse 1.1.0: MIT
+  lucide-react 1.51.0: ISC
+  meshoptimizer 1.3.0: MIT
+  ndarray 1.1.1: MIT
+  ndarray-lanczos 0.3.0: MIT
+  ndarray-ops 1.2.2: MIT
+  ndarray-pixels 5.2.0: MIT
+  onnxruntime-web 1.30.0: MIT
+  pinyin-pro 3.29.4: MIT
+  property-graph 4.1.0: MIT
+  react 19.3.0: MIT
+  react-dom 19.3.0: MIT
+  react-i18next 17.0.15: MIT
+  react-remove-scroll 2.7.2: MIT
+  react-remove-scroll-bar 2.3.8: MIT
+  react-router 7.18.8: MIT
+  react-style-singleton 2.2.3: MIT
+  scheduler 0.28.0: MIT
+  semver 7.8.6: ISC
+  sharp 0.35.5: Apache-2.0
+  sonner 2.0.8: MIT
+  tailwind-merge 3.7.0: MIT
+  tailwindcss 4.3.3: MIT
+  three 0.186.1: MIT
+  tslib 2.8.1: 0BSD
+  uniq 1.0.1: MIT
+  use-callback-ref 1.3.3: MIT
+  use-sidecar 1.1.3: MIT
+  use-sync-external-store 1.7.0: MIT
+  U²-Net-P matting model (u2netp.onnx): Apache-2.0
+  zod 4.6.7: MIT
+  zstddec (Zstandard decoder): MIT AND BSD-3-Clause
+  zustand 5.0.15: MIT
 
 ----------------------------------------------------------------------------------------------------
 @floating-ui/core 1.8.0
-Licence: MIT
+License: MIT
 Source:  https://floating-ui.com
 Used in: renderer
 ----------------------------------------------------------------------------------------------------
@@ -146,7 +140,7 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ----------------------------------------------------------------------------------------------------
 @floating-ui/dom 1.8.0
-Licence: MIT
+License: MIT
 Source:  https://floating-ui.com
 Used in: renderer
 ----------------------------------------------------------------------------------------------------
@@ -174,7 +168,7 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ----------------------------------------------------------------------------------------------------
 @floating-ui/react-dom 2.1.9
-Licence: MIT
+License: MIT
 Source:  https://floating-ui.com/docs/react-dom
 Used in: renderer
 ----------------------------------------------------------------------------------------------------
@@ -202,7 +196,7 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ----------------------------------------------------------------------------------------------------
 @floating-ui/utils 0.2.12
-Licence: MIT
+License: MIT
 Source:  https://floating-ui.com
 Used in: renderer
 ----------------------------------------------------------------------------------------------------
@@ -230,7 +224,7 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ----------------------------------------------------------------------------------------------------
 @gltf-transform/core 4.5.1
-Licence: MIT
+License: MIT
 Source:  https://gltf-transform.dev/
 Used in: main (node_modules)
 ----------------------------------------------------------------------------------------------------
@@ -259,7 +253,7 @@ SOFTWARE.
 
 ----------------------------------------------------------------------------------------------------
 @gltf-transform/extensions 4.5.1
-Licence: MIT
+License: MIT
 Source:  https://gltf-transform.dev/extensions.html
 Used in: main (node_modules)
 ----------------------------------------------------------------------------------------------------
@@ -288,7 +282,7 @@ SOFTWARE.
 
 ----------------------------------------------------------------------------------------------------
 @gltf-transform/functions 4.5.1
-Licence: MIT
+License: MIT
 Source:  https://gltf-transform.dev/functions.html
 Used in: main (node_modules)
 ----------------------------------------------------------------------------------------------------
@@ -317,7 +311,7 @@ SOFTWARE.
 
 ----------------------------------------------------------------------------------------------------
 @img/colour 1.1.0
-Licence: MIT
+License: MIT
 Source:  https://github.com/lovell/colour
 Used in: main (node_modules)
 ----------------------------------------------------------------------------------------------------
@@ -407,7 +401,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 ----------------------------------------------------------------------------------------------------
 @img/sharp-win32-x64 0.35.5
-Licence: Apache-2.0 AND LGPL-3.0-or-later
+License: Apache-2.0 AND LGPL-3.0-or-later
 Source:  https://sharp.pixelplumbing.com
 Used in: main (node_modules)
 ----------------------------------------------------------------------------------------------------
@@ -606,7 +600,7 @@ third-party archives.
 
 ----------------------------------------------------------------------------------------------------
 @radix-ui/number 1.1.3
-Licence: MIT
+License: MIT
 Source:  https://radix-ui.com/primitives
 Used in: renderer
 ----------------------------------------------------------------------------------------------------
@@ -635,7 +629,7 @@ SOFTWARE.
 
 ----------------------------------------------------------------------------------------------------
 @radix-ui/primitive 1.1.7
-Licence: MIT
+License: MIT
 Source:  https://radix-ui.com/primitives
 Used in: renderer
 ----------------------------------------------------------------------------------------------------
@@ -664,36 +658,7 @@ SOFTWARE.
 
 ----------------------------------------------------------------------------------------------------
 @radix-ui/react-alert-dialog 1.1.23
-Licence: MIT
-Source:  https://radix-ui.com/primitives
-Used in: renderer
-----------------------------------------------------------------------------------------------------
-
-MIT License
-
-Copyright (c) 2022 WorkOS
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-
-----------------------------------------------------------------------------------------------------
-@radix-ui/react-arrow 1.1.15
-Licence: MIT
+License: MIT
 Source:  https://radix-ui.com/primitives
 Used in: renderer
 ----------------------------------------------------------------------------------------------------
@@ -722,7 +687,7 @@ SOFTWARE.
 
 ----------------------------------------------------------------------------------------------------
 @radix-ui/react-checkbox 1.3.11
-Licence: MIT
+License: MIT
 Source:  https://radix-ui.com/primitives
 Used in: renderer
 ----------------------------------------------------------------------------------------------------
@@ -751,7 +716,7 @@ SOFTWARE.
 
 ----------------------------------------------------------------------------------------------------
 @radix-ui/react-collapsible 1.1.20
-Licence: MIT
+License: MIT
 Source:  https://radix-ui.com/primitives
 Used in: renderer
 ----------------------------------------------------------------------------------------------------
@@ -780,7 +745,7 @@ SOFTWARE.
 
 ----------------------------------------------------------------------------------------------------
 @radix-ui/react-collection 1.1.15
-Licence: MIT
+License: MIT
 Source:  https://radix-ui.com/primitives
 Used in: renderer
 ----------------------------------------------------------------------------------------------------
@@ -809,7 +774,7 @@ SOFTWARE.
 
 ----------------------------------------------------------------------------------------------------
 @radix-ui/react-compose-refs 1.1.5
-Licence: MIT
+License: MIT
 Source:  https://radix-ui.com/primitives
 Used in: renderer
 ----------------------------------------------------------------------------------------------------
@@ -838,7 +803,7 @@ SOFTWARE.
 
 ----------------------------------------------------------------------------------------------------
 @radix-ui/react-context 1.2.2
-Licence: MIT
+License: MIT
 Source:  https://radix-ui.com/primitives
 Used in: renderer
 ----------------------------------------------------------------------------------------------------
@@ -867,7 +832,7 @@ SOFTWARE.
 
 ----------------------------------------------------------------------------------------------------
 @radix-ui/react-context-menu 2.3.7
-Licence: MIT
+License: MIT
 Source:  https://radix-ui.com/primitives
 Used in: renderer
 ----------------------------------------------------------------------------------------------------
@@ -896,7 +861,7 @@ SOFTWARE.
 
 ----------------------------------------------------------------------------------------------------
 @radix-ui/react-dialog 1.1.23
-Licence: MIT
+License: MIT
 Source:  https://radix-ui.com/primitives
 Used in: renderer
 ----------------------------------------------------------------------------------------------------
@@ -925,7 +890,7 @@ SOFTWARE.
 
 ----------------------------------------------------------------------------------------------------
 @radix-ui/react-direction 1.1.4
-Licence: MIT
+License: MIT
 Source:  https://radix-ui.com/primitives
 Used in: renderer
 ----------------------------------------------------------------------------------------------------
@@ -954,7 +919,7 @@ SOFTWARE.
 
 ----------------------------------------------------------------------------------------------------
 @radix-ui/react-dismissable-layer 1.1.19
-Licence: MIT
+License: MIT
 Source:  https://radix-ui.com/primitives
 Used in: renderer
 ----------------------------------------------------------------------------------------------------
@@ -983,7 +948,7 @@ SOFTWARE.
 
 ----------------------------------------------------------------------------------------------------
 @radix-ui/react-dropdown-menu 2.1.24
-Licence: MIT
+License: MIT
 Source:  https://radix-ui.com/primitives
 Used in: renderer
 ----------------------------------------------------------------------------------------------------
@@ -1012,7 +977,7 @@ SOFTWARE.
 
 ----------------------------------------------------------------------------------------------------
 @radix-ui/react-focus-guards 1.1.6
-Licence: MIT
+License: MIT
 Source:  https://radix-ui.com/primitives
 Used in: renderer
 ----------------------------------------------------------------------------------------------------
@@ -1041,7 +1006,7 @@ SOFTWARE.
 
 ----------------------------------------------------------------------------------------------------
 @radix-ui/react-focus-scope 1.1.16
-Licence: MIT
+License: MIT
 Source:  https://radix-ui.com/primitives
 Used in: renderer
 ----------------------------------------------------------------------------------------------------
@@ -1070,7 +1035,7 @@ SOFTWARE.
 
 ----------------------------------------------------------------------------------------------------
 @radix-ui/react-id 1.1.4
-Licence: MIT
+License: MIT
 Source:  https://radix-ui.com/primitives
 Used in: renderer
 ----------------------------------------------------------------------------------------------------
@@ -1099,7 +1064,7 @@ SOFTWARE.
 
 ----------------------------------------------------------------------------------------------------
 @radix-ui/react-menu 2.1.24
-Licence: MIT
+License: MIT
 Source:  https://radix-ui.com/primitives
 Used in: renderer
 ----------------------------------------------------------------------------------------------------
@@ -1128,7 +1093,7 @@ SOFTWARE.
 
 ----------------------------------------------------------------------------------------------------
 @radix-ui/react-popover 1.1.23
-Licence: MIT
+License: MIT
 Source:  https://radix-ui.com/primitives
 Used in: renderer
 ----------------------------------------------------------------------------------------------------
@@ -1157,7 +1122,7 @@ SOFTWARE.
 
 ----------------------------------------------------------------------------------------------------
 @radix-ui/react-popper 1.3.7
-Licence: MIT
+License: MIT
 Source:  https://radix-ui.com/primitives
 Used in: renderer
 ----------------------------------------------------------------------------------------------------
@@ -1186,7 +1151,7 @@ SOFTWARE.
 
 ----------------------------------------------------------------------------------------------------
 @radix-ui/react-portal 1.1.17
-Licence: MIT
+License: MIT
 Source:  https://radix-ui.com/primitives
 Used in: renderer
 ----------------------------------------------------------------------------------------------------
@@ -1215,7 +1180,7 @@ SOFTWARE.
 
 ----------------------------------------------------------------------------------------------------
 @radix-ui/react-presence 1.1.10
-Licence: MIT
+License: MIT
 Source:  https://radix-ui.com/primitives
 Used in: renderer
 ----------------------------------------------------------------------------------------------------
@@ -1244,7 +1209,7 @@ SOFTWARE.
 
 ----------------------------------------------------------------------------------------------------
 @radix-ui/react-primitive 2.1.10
-Licence: MIT
+License: MIT
 Source:  https://radix-ui.com/primitives
 Used in: renderer
 ----------------------------------------------------------------------------------------------------
@@ -1273,7 +1238,7 @@ SOFTWARE.
 
 ----------------------------------------------------------------------------------------------------
 @radix-ui/react-progress 1.1.16
-Licence: MIT
+License: MIT
 Source:  https://radix-ui.com/primitives
 Used in: renderer
 ----------------------------------------------------------------------------------------------------
@@ -1302,7 +1267,7 @@ SOFTWARE.
 
 ----------------------------------------------------------------------------------------------------
 @radix-ui/react-radio-group 1.4.7
-Licence: MIT
+License: MIT
 Source:  https://radix-ui.com/primitives
 Used in: renderer
 ----------------------------------------------------------------------------------------------------
@@ -1331,7 +1296,7 @@ SOFTWARE.
 
 ----------------------------------------------------------------------------------------------------
 @radix-ui/react-roving-focus 1.1.19
-Licence: MIT
+License: MIT
 Source:  https://radix-ui.com/primitives
 Used in: renderer
 ----------------------------------------------------------------------------------------------------
@@ -1360,7 +1325,7 @@ SOFTWARE.
 
 ----------------------------------------------------------------------------------------------------
 @radix-ui/react-scroll-area 1.2.18
-Licence: MIT
+License: MIT
 Source:  https://radix-ui.com/primitives
 Used in: renderer
 ----------------------------------------------------------------------------------------------------
@@ -1389,7 +1354,7 @@ SOFTWARE.
 
 ----------------------------------------------------------------------------------------------------
 @radix-ui/react-select 2.3.7
-Licence: MIT
+License: MIT
 Source:  https://radix-ui.com/primitives
 Used in: renderer
 ----------------------------------------------------------------------------------------------------
@@ -1418,7 +1383,7 @@ SOFTWARE.
 
 ----------------------------------------------------------------------------------------------------
 @radix-ui/react-separator 1.1.15
-Licence: MIT
+License: MIT
 Source:  https://radix-ui.com/primitives
 Used in: renderer
 ----------------------------------------------------------------------------------------------------
@@ -1447,7 +1412,7 @@ SOFTWARE.
 
 ----------------------------------------------------------------------------------------------------
 @radix-ui/react-slider 1.4.7
-Licence: MIT
+License: MIT
 Source:  https://radix-ui.com/primitives
 Used in: renderer
 ----------------------------------------------------------------------------------------------------
@@ -1476,7 +1441,7 @@ SOFTWARE.
 
 ----------------------------------------------------------------------------------------------------
 @radix-ui/react-slot 1.3.3
-Licence: MIT
+License: MIT
 Source:  https://radix-ui.com/primitives
 Used in: renderer
 ----------------------------------------------------------------------------------------------------
@@ -1505,7 +1470,7 @@ SOFTWARE.
 
 ----------------------------------------------------------------------------------------------------
 @radix-ui/react-switch 1.3.7
-Licence: MIT
+License: MIT
 Source:  https://radix-ui.com/primitives
 Used in: renderer
 ----------------------------------------------------------------------------------------------------
@@ -1534,7 +1499,7 @@ SOFTWARE.
 
 ----------------------------------------------------------------------------------------------------
 @radix-ui/react-tabs 1.1.21
-Licence: MIT
+License: MIT
 Source:  https://radix-ui.com/primitives
 Used in: renderer
 ----------------------------------------------------------------------------------------------------
@@ -1563,7 +1528,7 @@ SOFTWARE.
 
 ----------------------------------------------------------------------------------------------------
 @radix-ui/react-toggle 1.1.18
-Licence: MIT
+License: MIT
 Source:  https://radix-ui.com/primitives
 Used in: renderer
 ----------------------------------------------------------------------------------------------------
@@ -1592,7 +1557,7 @@ SOFTWARE.
 
 ----------------------------------------------------------------------------------------------------
 @radix-ui/react-toggle-group 1.1.19
-Licence: MIT
+License: MIT
 Source:  https://radix-ui.com/primitives
 Used in: renderer
 ----------------------------------------------------------------------------------------------------
@@ -1621,7 +1586,7 @@ SOFTWARE.
 
 ----------------------------------------------------------------------------------------------------
 @radix-ui/react-toolbar 1.1.19
-Licence: MIT
+License: MIT
 Source:  https://radix-ui.com/primitives
 Used in: renderer
 ----------------------------------------------------------------------------------------------------
@@ -1650,7 +1615,7 @@ SOFTWARE.
 
 ----------------------------------------------------------------------------------------------------
 @radix-ui/react-tooltip 1.2.16
-Licence: MIT
+License: MIT
 Source:  https://radix-ui.com/primitives
 Used in: renderer
 ----------------------------------------------------------------------------------------------------
@@ -1679,7 +1644,7 @@ SOFTWARE.
 
 ----------------------------------------------------------------------------------------------------
 @radix-ui/react-use-callback-ref 1.1.4
-Licence: MIT
+License: MIT
 Source:  https://radix-ui.com/primitives
 Used in: renderer
 ----------------------------------------------------------------------------------------------------
@@ -1708,7 +1673,7 @@ SOFTWARE.
 
 ----------------------------------------------------------------------------------------------------
 @radix-ui/react-use-controllable-state 1.2.6
-Licence: MIT
+License: MIT
 Source:  https://radix-ui.com/primitives
 Used in: renderer
 ----------------------------------------------------------------------------------------------------
@@ -1737,7 +1702,7 @@ SOFTWARE.
 
 ----------------------------------------------------------------------------------------------------
 @radix-ui/react-use-effect-event 0.0.5
-Licence: MIT
+License: MIT
 Source:  https://radix-ui.com/primitives
 Used in: renderer
 ----------------------------------------------------------------------------------------------------
@@ -1766,7 +1731,7 @@ SOFTWARE.
 
 ----------------------------------------------------------------------------------------------------
 @radix-ui/react-use-is-hydrated 0.1.3
-Licence: MIT
+License: MIT
 Source:  https://radix-ui.com/primitives
 Used in: renderer
 ----------------------------------------------------------------------------------------------------
@@ -1795,7 +1760,7 @@ SOFTWARE.
 
 ----------------------------------------------------------------------------------------------------
 @radix-ui/react-use-layout-effect 1.1.4
-Licence: MIT
+License: MIT
 Source:  https://radix-ui.com/primitives
 Used in: renderer
 ----------------------------------------------------------------------------------------------------
@@ -1824,7 +1789,7 @@ SOFTWARE.
 
 ----------------------------------------------------------------------------------------------------
 @radix-ui/react-use-previous 1.1.4
-Licence: MIT
+License: MIT
 Source:  https://radix-ui.com/primitives
 Used in: renderer
 ----------------------------------------------------------------------------------------------------
@@ -1853,7 +1818,7 @@ SOFTWARE.
 
 ----------------------------------------------------------------------------------------------------
 @radix-ui/react-use-size 1.1.4
-Licence: MIT
+License: MIT
 Source:  https://radix-ui.com/primitives
 Used in: renderer
 ----------------------------------------------------------------------------------------------------
@@ -1882,7 +1847,7 @@ SOFTWARE.
 
 ----------------------------------------------------------------------------------------------------
 @radix-ui/react-visually-hidden 1.2.11
-Licence: MIT
+License: MIT
 Source:  https://radix-ui.com/primitives
 Used in: renderer
 ----------------------------------------------------------------------------------------------------
@@ -1911,7 +1876,7 @@ SOFTWARE.
 
 ----------------------------------------------------------------------------------------------------
 @types/ndarray 1.1.0
-Licence: MIT
+License: MIT
 Source:  https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/ndarray
 Used in: main (node_modules)
 ----------------------------------------------------------------------------------------------------
@@ -1940,7 +1905,7 @@ MIT License
 
 ----------------------------------------------------------------------------------------------------
 aria-hidden 1.2.6
-Licence: MIT
+License: MIT
 Source:  https://github.com/theKashey/aria-hidden#readme
 Used in: renderer
 ----------------------------------------------------------------------------------------------------
@@ -1969,18 +1934,18 @@ SOFTWARE.
 
 ----------------------------------------------------------------------------------------------------
 Basis Universal texture transcoder
-Licence: Apache-2.0
+License: Apache-2.0
 Source:  https://github.com/BinomialLLC/basis_universal
 Used in: renderer
 Note:    The transcoder files three distributes in examples/jsm/libs/basis, served from vendor/basis; the JavaScript
          glue is modified to run without dynamic code evaluation (scripts/copy-three-decoders.mjs).
 ----------------------------------------------------------------------------------------------------
 
-No licence text was found in this component. The full text of Apache-2.0 is at the end of this file.
+The full text of Apache-2.0 is at the end of this file.
 
 ----------------------------------------------------------------------------------------------------
 class-variance-authority 0.7.1
-Licence: Apache-2.0
+License: Apache-2.0
 Source:  https://github.com/joe-bell/cva#readme
 Used in: renderer
 ----------------------------------------------------------------------------------------------------
@@ -2178,7 +2143,7 @@ Apache License
 
 ----------------------------------------------------------------------------------------------------
 clsx 2.1.1
-Licence: MIT
+License: MIT
 Source:  lukeed/clsx
 Used in: renderer
 ----------------------------------------------------------------------------------------------------
@@ -2195,7 +2160,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 ----------------------------------------------------------------------------------------------------
 cwise-compiler 1.1.3
-Licence: MIT
+License: MIT
 Source:  https://github.com/scijs/cwise-compiler
 Used in: main (node_modules)
 ----------------------------------------------------------------------------------------------------
@@ -2224,7 +2189,7 @@ THE SOFTWARE.
 
 ----------------------------------------------------------------------------------------------------
 detect-libc 2.1.2
-Licence: Apache-2.0
+License: Apache-2.0
 Source:  https://github.com/lovell/detect-libc
 Used in: main (node_modules)
 ----------------------------------------------------------------------------------------------------
@@ -2433,26 +2398,26 @@ Apache License
 
 ----------------------------------------------------------------------------------------------------
 Draco mesh decoder
-Licence: Apache-2.0
+License: Apache-2.0
 Source:  https://github.com/google/draco
 Used in: renderer
 Note:    The decoder files three distributes in examples/jsm/libs/draco, served from vendor/draco.
 ----------------------------------------------------------------------------------------------------
 
-No licence text was found in this component. The full text of Apache-2.0 is at the end of this file.
+The full text of Apache-2.0 is at the end of this file.
 
 ----------------------------------------------------------------------------------------------------
 draco3dgltf 1.5.7
-Licence: Apache-2.0
+License: Apache-2.0
 Source:  https://github.com/google/draco
 Used in: main (node_modules)
 ----------------------------------------------------------------------------------------------------
 
-No licence text was found in this component. The full text of Apache-2.0 is at the end of this file.
+The full text of Apache-2.0 is at the end of this file.
 
 ----------------------------------------------------------------------------------------------------
 electron-log 5.4.4
-Licence: MIT
+License: MIT
 Source:  https://github.com/megahertz/electron-log#readme
 Used in: main (node_modules)
 ----------------------------------------------------------------------------------------------------
@@ -2481,7 +2446,7 @@ SOFTWARE.
 
 ----------------------------------------------------------------------------------------------------
 fast-png 8.0.0
-Licence: MIT
+License: MIT
 Source:  https://image-js.github.io/fast-png/
 Used in: renderer
 ----------------------------------------------------------------------------------------------------
@@ -2510,7 +2475,7 @@ SOFTWARE.
 
 ----------------------------------------------------------------------------------------------------
 fflate 0.8.3
-Licence: MIT
+License: MIT
 Source:  https://101arrowz.github.io/fflate
 Used in: main (node_modules), renderer
 ----------------------------------------------------------------------------------------------------
@@ -2539,7 +2504,7 @@ SOFTWARE.
 
 ----------------------------------------------------------------------------------------------------
 get-nonce 1.0.1
-Licence: MIT
+License: MIT
 Source:  https://github.com/theKashey/get-nonce
 Used in: renderer
 ----------------------------------------------------------------------------------------------------
@@ -2568,7 +2533,7 @@ SOFTWARE.
 
 ----------------------------------------------------------------------------------------------------
 gltf-validator 2.0.0-dev.3.10
-Licence: Apache-2.0
+License: Apache-2.0
 Source:  https://github.com/KhronosGroup/glTF-Validator
 Used in: main (node_modules)
 ----------------------------------------------------------------------------------------------------
@@ -3216,38 +3181,8 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 ----------------------------------------------------------------------------------------------------
-html-parse-stringify 4.0.1
-Licence: MIT
-Source:  https://github.com/i18next/html-parse-stringify
-Used in: renderer
-----------------------------------------------------------------------------------------------------
-
-MIT License
-
-Copyright (c) 2025 Henrik Joreteg <henrik@joreteg.com>
-Copyright (c) 2026-present i18next (https://github.com/i18next)
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-
-----------------------------------------------------------------------------------------------------
 i18next 26.4.2
-Licence: MIT
+License: MIT
 Source:  https://www.i18next.com
 Used in: renderer
 ----------------------------------------------------------------------------------------------------
@@ -3276,7 +3211,7 @@ SOFTWARE.
 
 ----------------------------------------------------------------------------------------------------
 iobuffer 6.0.1
-Licence: MIT
+License: MIT
 Source:  https://image-js.github.io/iobuffer/
 Used in: renderer
 ----------------------------------------------------------------------------------------------------
@@ -3305,7 +3240,7 @@ SOFTWARE.
 
 ----------------------------------------------------------------------------------------------------
 iota-array 1.0.0
-Licence: MIT
+License: MIT
 Source:  https://github.com/mikolalysenko/iota-array
 Used in: main (node_modules)
 ----------------------------------------------------------------------------------------------------
@@ -3334,7 +3269,7 @@ THE SOFTWARE.
 
 ----------------------------------------------------------------------------------------------------
 is-buffer 1.1.6
-Licence: MIT
+License: MIT
 Source:  https://github.com/feross/is-buffer
 Used in: main (node_modules)
 ----------------------------------------------------------------------------------------------------
@@ -3363,7 +3298,7 @@ THE SOFTWARE.
 
 ----------------------------------------------------------------------------------------------------
 ktx-parse 1.1.0
-Licence: MIT
+License: MIT
 Source:  github:donmccurdy/ktx-parse
 Used in: main (node_modules)
 ----------------------------------------------------------------------------------------------------
@@ -3392,7 +3327,7 @@ SOFTWARE.
 
 ----------------------------------------------------------------------------------------------------
 lucide-react 1.51.0
-Licence: ISC
+License: ISC
 Source:  https://lucide.dev
 Used in: renderer
 ----------------------------------------------------------------------------------------------------
@@ -3443,7 +3378,7 @@ SOFTWARE.
 
 ----------------------------------------------------------------------------------------------------
 meshoptimizer 1.3.0
-Licence: MIT
+License: MIT
 Source:  https://github.com/zeux/meshoptimizer
 Used in: main (node_modules)
 ----------------------------------------------------------------------------------------------------
@@ -3472,7 +3407,7 @@ SOFTWARE.
 
 ----------------------------------------------------------------------------------------------------
 ndarray 1.1.1
-Licence: MIT
+License: MIT
 Source:  https://github.com/mikolalysenko/ndarray
 Used in: main (node_modules)
 ----------------------------------------------------------------------------------------------------
@@ -3501,7 +3436,7 @@ THE SOFTWARE.
 
 ----------------------------------------------------------------------------------------------------
 ndarray-lanczos 0.3.0
-Licence: MIT
+License: MIT
 Source:  github:donmccurdy/ndarray-lanczos
 Used in: main (node_modules)
 ----------------------------------------------------------------------------------------------------
@@ -3530,7 +3465,7 @@ SOFTWARE.
 
 ----------------------------------------------------------------------------------------------------
 ndarray-ops 1.2.2
-Licence: MIT
+License: MIT
 Source:  https://github.com/mikolalysenko/ndarray-ops
 Used in: main (node_modules)
 ----------------------------------------------------------------------------------------------------
@@ -3559,7 +3494,7 @@ THE SOFTWARE.
 
 ----------------------------------------------------------------------------------------------------
 ndarray-pixels 5.2.0
-Licence: MIT
+License: MIT
 Source:  github:donmccurdy/ndarray-pixels
 Used in: main (node_modules)
 ----------------------------------------------------------------------------------------------------
@@ -3588,16 +3523,16 @@ SOFTWARE.
 
 ----------------------------------------------------------------------------------------------------
 onnxruntime-web 1.30.0
-Licence: MIT
+License: MIT
 Source:  https://github.com/Microsoft/onnxruntime
 Used in: renderer
 ----------------------------------------------------------------------------------------------------
 
-No licence text was found in this component. It is distributed under MIT; see its source.
+Distributed under MIT, see the source for the license text.
 
 ----------------------------------------------------------------------------------------------------
 pinyin-pro 3.29.4
-Licence: MIT
+License: MIT
 Source:  https://pinyin-pro.cn
 Used in: main (node_modules), renderer
 ----------------------------------------------------------------------------------------------------
@@ -3626,7 +3561,7 @@ SOFTWARE.
 
 ----------------------------------------------------------------------------------------------------
 property-graph 4.1.0
-Licence: MIT
+License: MIT
 Source:  github:donmccurdy/property-graph
 Used in: main (node_modules)
 ----------------------------------------------------------------------------------------------------
@@ -3655,7 +3590,7 @@ SOFTWARE.
 
 ----------------------------------------------------------------------------------------------------
 react 19.3.0
-Licence: MIT
+License: MIT
 Source:  https://react.dev/
 Used in: renderer
 ----------------------------------------------------------------------------------------------------
@@ -3684,7 +3619,7 @@ SOFTWARE.
 
 ----------------------------------------------------------------------------------------------------
 react-dom 19.3.0
-Licence: MIT
+License: MIT
 Source:  https://react.dev/
 Used in: renderer
 ----------------------------------------------------------------------------------------------------
@@ -3713,7 +3648,7 @@ SOFTWARE.
 
 ----------------------------------------------------------------------------------------------------
 react-i18next 17.0.15
-Licence: MIT
+License: MIT
 Source:  https://github.com/i18next/react-i18next
 Used in: renderer
 ----------------------------------------------------------------------------------------------------
@@ -3742,7 +3677,7 @@ SOFTWARE.
 
 ----------------------------------------------------------------------------------------------------
 react-remove-scroll 2.7.2
-Licence: MIT
+License: MIT
 Source:  https://github.com/theKashey/react-remove-scroll
 Used in: renderer
 ----------------------------------------------------------------------------------------------------
@@ -3771,16 +3706,16 @@ SOFTWARE.
 
 ----------------------------------------------------------------------------------------------------
 react-remove-scroll-bar 2.3.8
-Licence: MIT
+License: MIT
 Source:  https://github.com/theKashey/react-remove-scroll-bar
 Used in: renderer
 ----------------------------------------------------------------------------------------------------
 
-No licence text was found in this component. It is distributed under MIT; see its source.
+Distributed under MIT, see the source for the license text.
 
 ----------------------------------------------------------------------------------------------------
-react-router 7.18.4
-Licence: MIT
+react-router 7.18.8
+License: MIT
 Source:  https://github.com/remix-run/react-router
 Used in: renderer
 ----------------------------------------------------------------------------------------------------
@@ -3811,7 +3746,7 @@ SOFTWARE.
 
 ----------------------------------------------------------------------------------------------------
 react-style-singleton 2.2.3
-Licence: MIT
+License: MIT
 Source:  https://github.com/theKashey/react-style-singleton#readme
 Used in: renderer
 ----------------------------------------------------------------------------------------------------
@@ -3840,7 +3775,7 @@ SOFTWARE.
 
 ----------------------------------------------------------------------------------------------------
 scheduler 0.28.0
-Licence: MIT
+License: MIT
 Source:  https://react.dev/
 Used in: renderer
 ----------------------------------------------------------------------------------------------------
@@ -3868,8 +3803,8 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ----------------------------------------------------------------------------------------------------
-semver 7.8.5
-Licence: ISC
+semver 7.8.6
+License: ISC
 Source:  https://github.com/npm/node-semver
 Used in: main (node_modules)
 ----------------------------------------------------------------------------------------------------
@@ -3892,7 +3827,7 @@ IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
 ----------------------------------------------------------------------------------------------------
 sharp 0.35.5
-Licence: Apache-2.0
+License: Apache-2.0
 Source:  https://sharp.pixelplumbing.com
 Used in: main (node_modules)
 ----------------------------------------------------------------------------------------------------
@@ -4091,7 +4026,7 @@ third-party archives.
 
 ----------------------------------------------------------------------------------------------------
 sonner 2.0.8
-Licence: MIT
+License: MIT
 Source:  https://sonner.emilkowal.ski/
 Used in: renderer
 ----------------------------------------------------------------------------------------------------
@@ -4120,7 +4055,7 @@ SOFTWARE.
 
 ----------------------------------------------------------------------------------------------------
 tailwind-merge 3.7.0
-Licence: MIT
+License: MIT
 Source:  https://github.com/dcastil/tailwind-merge
 Used in: renderer
 ----------------------------------------------------------------------------------------------------
@@ -4149,7 +4084,7 @@ SOFTWARE.
 
 ----------------------------------------------------------------------------------------------------
 tailwindcss 4.3.3
-Licence: MIT
+License: MIT
 Source:  https://tailwindcss.com
 Used in: renderer
 ----------------------------------------------------------------------------------------------------
@@ -4178,7 +4113,7 @@ SOFTWARE.
 
 ----------------------------------------------------------------------------------------------------
 three 0.186.1
-Licence: MIT
+License: MIT
 Source:  https://threejs.org/
 Used in: renderer
 ----------------------------------------------------------------------------------------------------
@@ -4207,7 +4142,7 @@ THE SOFTWARE.
 
 ----------------------------------------------------------------------------------------------------
 tslib 2.8.1
-Licence: 0BSD
+License: 0BSD
 Source:  https://www.typescriptlang.org/
 Used in: renderer
 ----------------------------------------------------------------------------------------------------
@@ -4227,7 +4162,7 @@ PERFORMANCE OF THIS SOFTWARE.
 
 ----------------------------------------------------------------------------------------------------
 uniq 1.0.1
-Licence: MIT
+License: MIT
 Source:  https://github.com/mikolalysenko/uniq
 Used in: main (node_modules)
 ----------------------------------------------------------------------------------------------------
@@ -4256,7 +4191,7 @@ THE SOFTWARE.
 
 ----------------------------------------------------------------------------------------------------
 use-callback-ref 1.3.3
-Licence: MIT
+License: MIT
 Source:  https://github.com/theKashey/use-callback-ref/
 Used in: renderer
 ----------------------------------------------------------------------------------------------------
@@ -4285,7 +4220,7 @@ SOFTWARE.
 
 ----------------------------------------------------------------------------------------------------
 use-sidecar 1.1.3
-Licence: MIT
+License: MIT
 Source:  https://github.com/theKashey/use-sidecar
 Used in: renderer
 ----------------------------------------------------------------------------------------------------
@@ -4314,7 +4249,7 @@ SOFTWARE.
 
 ----------------------------------------------------------------------------------------------------
 use-sync-external-store 1.7.0
-Licence: MIT
+License: MIT
 Source:  https://github.com/react/react
 Used in: renderer
 ----------------------------------------------------------------------------------------------------
@@ -4343,7 +4278,7 @@ SOFTWARE.
 
 ----------------------------------------------------------------------------------------------------
 U²-Net-P matting model (u2netp.onnx)
-Licence: Apache-2.0
+License: Apache-2.0
 Source:  https://github.com/xuebinqin/U-2-Net
 Used in: renderer
 Note:    Xuebin Qin, Zichen Zhang, Chenyang Huang, Masood Dehghan, Osmar R. Zaiane, Martin Jagersand: "U²-Net: Going
@@ -4351,13 +4286,13 @@ Note:    Xuebin Qin, Zichen Zhang, Chenyang Huang, Masood Dehghan, Osmar R. Zaia
          ONNX export distributed with rembg (https://github.com/danielgatis/rembg), redistributed unmodified.
 ----------------------------------------------------------------------------------------------------
 
-No licence text was found in this component. The full text of Apache-2.0 is at the end of this file.
+The full text of Apache-2.0 is at the end of this file.
 
 ----------------------------------------------------------------------------------------------------
-zod 4.6.5
-Licence: MIT
+zod 4.6.7
+License: MIT
 Source:  https://zod.dev
-Used in: main (node_modules)
+Used in: main (node_modules), renderer
 ----------------------------------------------------------------------------------------------------
 
 MIT License
@@ -4384,7 +4319,7 @@ SOFTWARE.
 
 ----------------------------------------------------------------------------------------------------
 zstddec (Zstandard decoder)
-Licence: MIT AND BSD-3-Clause
+License: MIT AND BSD-3-Clause
 Source:  https://github.com/donmccurdy/zstddec
 Used in: renderer
 Note:    The decoder three distributes as examples/jsm/libs/zstddec.module.js, compiled into the renderer bundle (KTX2
@@ -4392,11 +4327,11 @@ Note:    The decoder three distributes as examples/jsm/libs/zstddec.module.js, c
          library (https://github.com/facebook/zstd): BSD-3-Clause, Copyright (c) Meta Platforms, Inc. and affiliates.
 ----------------------------------------------------------------------------------------------------
 
-No licence text was found in this component. It is distributed under MIT AND BSD-3-Clause; see its source.
+Distributed under MIT AND BSD-3-Clause, see the source for the license text.
 
 ----------------------------------------------------------------------------------------------------
 zustand 5.0.15
-Licence: MIT
+License: MIT
 Source:  https://github.com/pmndrs/zustand
 Used in: renderer
 ----------------------------------------------------------------------------------------------------
@@ -4424,7 +4359,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ----------------------------------------------------------------------------------------------------
-APPENDIX — Apache-2.0, full text
+APPENDIX: Apache-2.0
 ----------------------------------------------------------------------------------------------------
 
 Apache License

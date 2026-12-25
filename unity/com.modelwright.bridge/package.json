@@ -1,0 +1,26 @@
+{
+  "name": "com.modelwright.bridge",
+  "version": "0.1.39",
+  "displayName": "Modelwright Bridge",
+  "description": "Imports 3D models from the Modelwright desktop app as prefabs with materials for Built-in / URP / HDRP, LODGroup and colliders.",
+  "unity": "2022.3",
+  "keywords": [
+    "modelwright",
+    "ai",
+    "3d",
+    "import",
+    "gltf",
+    "fbx"
+  ],
+  "author": {
+    "name": "Modelwright"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "com.unity.modules.jsonserialize": "1.0.0",
+    "com.unity.modules.imageconversion": "1.0.0",
+    "com.unity.modules.imgui": "1.0.0",
+    "com.unity.modules.physics": "1.0.0",
+    "com.unity.modules.animation": "1.0.0"
+  }
+}

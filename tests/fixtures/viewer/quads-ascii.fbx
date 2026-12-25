@@ -1,0 +1,163 @@
+; FBX 7.4.0 project file
+; Hand-written ASCII FBX
+; Units: centimetres (UnitScaleFactor 1), Y-up.
+; Mesh "House"   : a pentagonal prism  -> 2 n-gons (pentagons) + 5 quads, 10 vertices, 15 unique edges
+; Mesh "Pyramid" : a square pyramid    -> 1 quad + 4 triangles,       5 vertices,  8 unique edges
+; Totals: 4 triangles, 6 quads, 2 n-gons = 12 polygons (22 triangles after triangulation).
+; ----------------------------------------------------
+
+FBXHeaderExtension:  {
+	FBXHeaderVersion: 1003
+	FBXVersion: 7400
+	Creator: "hand-written fixture"
+}
+GlobalSettings:  {
+	Version: 1000
+	Properties70:  {
+		P: "UpAxis", "int", "Integer", "",1
+		P: "UpAxisSign", "int", "Integer", "",1
+		P: "FrontAxis", "int", "Integer", "",2
+		P: "FrontAxisSign", "int", "Integer", "",1
+		P: "CoordAxis", "int", "Integer", "",0
+		P: "CoordAxisSign", "int", "Integer", "",1
+		P: "UnitScaleFactor", "double", "Number", "",1
+		P: "OriginalUnitScaleFactor", "double", "Number", "",1
+	}
+}
+
+; Object properties
+;------------------------------------------------------------------
+
+Objects:  {
+	Geometry: 1001, "Geometry::House", "Mesh" {
+		Vertices: *30 {
+			a: -50,0,40,50,0,40,50,60,40,0,100,40,-50,60,40,
+-50,0,-40,50,0,-40,50,60,-40,0,100,-40,-50,60,-40
+		}
+		PolygonVertexIndex: *30 {
+			a: 0,1,2,3,-5,9,8,7,6,-6,0,5,6,-2,1,6,7,-3,2,7,8,-4,3,8,9,-5,4,9,5,-1
+		}
+		GeometryVersion: 124
+		LayerElementNormal: 0 {
+			Version: 101
+			Name: ""
+			MappingInformationType: "ByPolygon"
+			ReferenceInformationType: "Direct"
+			Normals: *21 {
+				a: 0,0,1,0,0,-1,0,-1,0,1,0,0,0.624695,0.780869,0,-0.624695,0.780869,0,-1,0,0
+			}
+		}
+		LayerElementMaterial: 0 {
+			Version: 101
+			Name: ""
+			MappingInformationType: "AllSame"
+			ReferenceInformationType: "IndexToDirect"
+			Materials: *1 {
+				a: 0
+			}
+		}
+		Layer: 0 {
+			Version: 100
+			LayerElement:  {
+				Type: "LayerElementNormal"
+				TypedIndex: 0
+			}
+			LayerElement:  {
+				Type: "LayerElementMaterial"
+				TypedIndex: 0
+			}
+		}
+	}
+	Geometry: 1002, "Geometry::Pyramid", "Mesh" {
+		Vertices: *15 {
+			a: -30,0,30,30,0,30,30,0,-30,-30,0,-30,0,70,0
+		}
+		PolygonVertexIndex: *16 {
+			a: 0,3,2,-2,0,1,-5,1,2,-5,2,3,-5,3,0,-5
+		}
+		GeometryVersion: 124
+		LayerElementNormal: 0 {
+			Version: 101
+			Name: ""
+			MappingInformationType: "ByPolygon"
+			ReferenceInformationType: "Direct"
+			Normals: *15 {
+				a: 0,-1,0,0,0.393919,0.919145,0.919145,0.393919,0,0,0.393919,-0.919145,-0.919145,0.393919,0
+			}
+		}
+		LayerElementMaterial: 0 {
+			Version: 101
+			Name: ""
+			MappingInformationType: "AllSame"
+			ReferenceInformationType: "IndexToDirect"
+			Materials: *1 {
+				a: 0
+			}
+		}
+		Layer: 0 {
+			Version: 100
+			LayerElement:  {
+				Type: "LayerElementNormal"
+				TypedIndex: 0
+			}
+			LayerElement:  {
+				Type: "LayerElementMaterial"
+				TypedIndex: 0
+			}
+		}
+	}
+	Model: 2001, "Model::House", "Mesh" {
+		Version: 232
+		Properties70:  {
+			P: "Lcl Translation", "Lcl Translation", "", "A",0,0,0
+			P: "Lcl Rotation", "Lcl Rotation", "", "A",0,0,0
+			P: "Lcl Scaling", "Lcl Scaling", "", "A",1,1,1
+		}
+		Shading: T
+		Culling: "CullingOff"
+	}
+	Model: 2002, "Model::Pyramid", "Mesh" {
+		Version: 232
+		Properties70:  {
+			P: "Lcl Translation", "Lcl Translation", "", "A",120,0,0
+			P: "Lcl Rotation", "Lcl Rotation", "", "A",0,45,0
+			P: "Lcl Scaling", "Lcl Scaling", "", "A",1,1,1
+		}
+		Shading: T
+		Culling: "CullingOff"
+	}
+	Material: 3001, "Material::HouseMat", "" {
+		Version: 102
+		ShadingModel: "phong"
+		MultiLayer: 0
+		Properties70:  {
+			P: "DiffuseColor", "Color", "", "A",0.8,0.55,0.35
+		}
+	}
+	Material: 3002, "Material::PyramidMat", "" {
+		Version: 102
+		ShadingModel: "phong"
+		MultiLayer: 0
+		Properties70:  {
+			P: "DiffuseColor", "Color", "", "A",0.35,0.6,0.8
+		}
+	}
+}
+
+; Object connections
+;------------------------------------------------------------------
+
+Connections:  {
+	;Model::House, Model::RootNode
+	C: "OO",2001,0
+	;Model::Pyramid, Model::RootNode
+	C: "OO",2002,0
+	;Geometry::House, Model::House
+	C: "OO",1001,2001
+	;Geometry::Pyramid, Model::Pyramid
+	C: "OO",1002,2002
+	;Material::HouseMat, Model::House
+	C: "OO",3001,2001
+	;Material::PyramidMat, Model::Pyramid
+	C: "OO",3002,2002
+}

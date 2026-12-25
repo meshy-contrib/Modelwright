@@ -1,0 +1,78 @@
+appId: com.modelwright.app
+productName: Modelwright
+copyright: Copyright © 2026 Modelwright
+
+directories:
+  output: dist
+  buildResources: build
+
+files:
+  - out/main/**
+  - out/preload/**
+  - out/renderer/**
+  - package.json
+  # dependency files not needed at run time (electron-log's entry point is in src/)
+  - "!**/node_modules/**/*.map"
+  - "!**/node_modules/**/*.{ts,mts,cts,tsx}"
+  - "!**/node_modules/**/*.{test,spec}.{js,cjs,mjs}"
+  - "!**/node_modules/meshoptimizer/{benchmark,wasi_trace,meshopt_decoder_reference}.js"
+  - "!**/node_modules/draco3dgltf/{bunny.drc,draco_nodejs_example.js}"
+  - "!**/node_modules/**/{README,Readme,readme,CHANGELOG,Changelog,changelog,HISTORY,History,ISSUES}{,.md,.markdown,.txt}"
+  - "!**/node_modules/sharp/{src,install}/**"
+  # CommonJS build of pinyin-pro; main imports dist/esm
+  - "!**/node_modules/pinyin-pro/dist/index.js"
+
+asar: true
+# native addon and libvips DLLs
+asarUnpack:
+  - "**/node_modules/sharp/**/*"
+  - "**/node_modules/@img/**/*"
+npmRebuild: false
+electronLanguages: [zh-CN, en-US, ja]
+publish: null
+
+# paths: src/main/bootstrap/paths.ts
+extraResources:
+  - from: resources
+    to: resources
+    filter: ["**/*"]
+  - from: unity/com.modelwright.bridge
+    to: resources/unity/com.modelwright.bridge
+    filter: ["**/*"]
+  # written by build/vite/third-party-notices.ts
+  - from: out/THIRD-PARTY-NOTICES.txt
+    to: resources/THIRD-PARTY-NOTICES.txt
+  - from: LICENSE
+    to: LICENSE.txt
+
+electronFuses:
+  runAsNode: false
+  enableNodeOptionsEnvironmentVariable: false
+  enableNodeCliInspectArguments: false
+  grantFileProtocolExtraPrivileges: false
+
+win:
+  icon: build/icon.ico
+  signExecutable: false
+  target:
+    - { target: nsis, arch: [x64] }
+    - { target: portable, arch: [x64] }
+    - { target: zip, arch: [x64] }
+
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  deleteAppDataOnUninstall: false
+  installerLanguages: [zh_CN, en_US, ja_JP]
+  multiLanguageInstaller: true
+  displayLanguageSelector: true
+  include: build/installer.nsh
+  license: LICENSE
+  artifactName: Modelwright-Setup-${version}-${arch}.${ext}
+
+portable:
+  requestExecutionLevel: user
+  # own unpack folder per launch
+  unpackDirName: true
+  artifactName: Modelwright-Portable-${version}-${arch}.${ext}
