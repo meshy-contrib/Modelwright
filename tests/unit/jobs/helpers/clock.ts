@@ -31,7 +31,7 @@ export async function settle(): Promise<void> {
       continue
     }
     quiet = 0
-    if (Date.now() > deadline) return
+    if (Date.now() > deadline) throw new Error(`File system calls were still running after ${SETTLE_MAX_MS} ms`)
   }
 }
 

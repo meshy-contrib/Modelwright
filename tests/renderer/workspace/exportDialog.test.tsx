@@ -2,7 +2,7 @@
 
 import { act } from 'react'
 import { createRoot } from 'react-dom/client'
-import { expect, it, vi } from 'vitest'
+import { beforeEach, expect, it, vi } from 'vitest'
 import type { VersionId } from '@shared/common'
 import type { ExportRequest } from '@shared/ipc/contract'
 
@@ -27,9 +27,14 @@ vi.mock('@/ipc/client', async (original) => ({
 
 import ExportDialog from '@/features/workspace/export/ExportDialog'
 
-it('offers OBJ for static models only', async () => {
+beforeEach(() => {
   ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
   window.localStorage.setItem('modelwright.export.dest', 'D:\\Exports')
+  flags.rigged = false
+  exports.length = 0
+})
+
+it('offers OBJ for static models only', async () => {
   const exportable = async (rigged: boolean): Promise<boolean> => {
     flags.rigged = rigged
     const root = createRoot(document.createElement('div'))
@@ -45,7 +50,6 @@ it('offers OBJ for static models only', async () => {
 })
 
 it('exports only the models it does not skip', async () => {
-  flags.rigged = false
   const root = createRoot(document.createElement('div'))
   await act(async () => root.render(<ExportDialog versionIds={['ver_a', 'ver_b'] as VersionId[]} onClose={() => undefined} />))
   const button = (label: string): HTMLButtonElement => [...document.querySelectorAll('button')].find((entry) => entry.textContent!.startsWith(label))!
@@ -58,7 +62,6 @@ it('exports only the models it does not skip', async () => {
 })
 
 it('copies an OBJ with its pictures by default', async () => {
-  exports.length = 0
   const root = createRoot(document.createElement('div'))
   await act(async () => root.render(<ExportDialog versionIds={['ver_c'] as VersionId[]} onClose={() => undefined} />))
   expect(document.activeElement?.getAttribute('aria-checked')).toBe('true')

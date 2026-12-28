@@ -25,8 +25,11 @@ describe('Japanese', () => {
     expect(LOCALE_NAMES.ja).toBe('日本語')
   })
 
-  it('registers every namespace', () => {
-    expect(namespaces.length).toBeGreaterThan(10)
+  it('registers every namespace with every text', () => {
+    expect(Object.keys(messages('ja')).sort()).toEqual([...namespaces].sort())
+    for (const namespace of namespaces) {
+      expect(messageKeys(messages('ja')[namespace]!).sort(), namespace).toEqual(messageKeys(messages('zh-CN')[namespace]!).sort())
+    }
   })
 
   it('uses the placeholders of the Chinese or English text', () => {
