@@ -44,6 +44,9 @@ export function sameProject(a: string, b: string): boolean {
   return projectKey(a) === projectKey(b)
 }
 
+// Win32 device names, with any extension ("NUL.txt" is the null device)
+const DEVICE_NAME = /^(con|prn|aux|nul|com[0-9]|lpt[0-9])$/i
+
 /** Null when `rel` leaves `Assets/` or has a folder name that Windows refuses. */
 export function normalizeAssetsRelative(rel: string): string | null {
   const p = toPosix(rel.trim()).replace(/\/+$/, '')
@@ -52,6 +55,7 @@ export function normalizeAssetsRelative(rel: string): string | null {
     if (!isSafeFileName(segment)) return null
     // Unity does not import .x and x~, Windows drops a dot or space at the end
     if (segment.startsWith('.') || /[ .~]$/.test(segment)) return null
+    if (DEVICE_NAME.test((segment.split('.')[0] ?? '').trimEnd())) return null
   }
   return p
 }

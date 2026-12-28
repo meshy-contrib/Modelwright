@@ -77,9 +77,28 @@ describe('uninstallBridgePlugin', () => {
   it('removes the package and reports when there is none', async () => {
     const { project, bundled, installed } = setup()
     await installBridgePlugin(project, bundled, RETRY)
-    expect(await uninstallBridgePlugin(project, RETRY)).toMatchObject({ action: 'removed', from: '0.9.0' })
+    expect(await uninstallBridgePlugin(project, RETRY, bundled, SHIPPED)).toEqual({ action: 'removed', from: '0.9.0', to: null })
     expect(fs.existsSync(installed)).toBe(false)
-    expect(await uninstallBridgePlugin(project, RETRY)).toMatchObject({ action: 'not-installed' })
+    expect(fs.existsSync(path.join(project, 'Library', 'Modelwright'))).toBe(false)
+    expect(await uninstallBridgePlugin(project, RETRY, bundled, SHIPPED)).toMatchObject({ action: 'not-installed' })
+  })
+
+  it('removes a released version without a backup', async () => {
+    const { project, bundled, installed } = setup()
+    installFakePlugin(project, '0.1.35')
+    expect(await uninstallBridgePlugin(project, RETRY, bundled, SHIPPED)).toEqual({ action: 'removed', from: '0.1.35', to: null })
+    expect(fs.existsSync(installed)).toBe(false)
+  })
+
+  it('keeps a changed package as a backup', async () => {
+    const { project, bundled, installed } = setup()
+    await installBridgePlugin(project, bundled, RETRY)
+    write(path.join(installed, 'Editor', 'Mine.cs'), '// added in this project\n')
+    const result = await uninstallBridgePlugin(project, RETRY, bundled, SHIPPED)
+    expect(result).toMatchObject({ action: 'removed', from: '0.9.0' })
+    expect(fs.existsSync(installed)).toBe(false)
+    expect(result.backup).toMatch(/^Library\/Modelwright\/bridge-backup-/)
+    expect(fs.readFileSync(path.join(project, result.backup!, 'Editor', 'Mine.cs'), 'utf8')).toBe('// added in this project\n')
   })
 
   it('fails when the plugin line cannot be removed from the manifest', async () => {

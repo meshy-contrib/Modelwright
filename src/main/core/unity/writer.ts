@@ -1,6 +1,7 @@
 // Files are staged in `.modelwright-staging-<8 hex>~` (Unity ignores a leading "." and a trailing "~") and renamed
 // into place: each `.meta` before its asset, the sidecar last (its import starts the plugin's pipeline).
 // A failed or interrupted commit is rolled back from the journal and the copies in `.modelwright-undo-<8 hex>~`.
+// A file someone changed after the commit was cut off stays as it is.
 
 import { createHash, randomBytes } from 'node:crypto'
 import fs from 'node:fs'
@@ -71,6 +72,8 @@ interface UndoJournal {
   state: 'committing' | 'done' | 'undone'
   backups: SavedFile[]
   placing: string[]
+  /** Digests of the new files. Journals of 0.1.37 and older have none. */
+  placed?: SavedFile[]
   createdMetas: SavedFile[]
   movedStale: SavedFile[]
   createdTarget: boolean
@@ -89,6 +92,7 @@ function parseJournal(text: string): UndoJournal | null {
       typeof j.target === 'string' &&
       (j.state === 'committing' || j.state === 'done' || j.state === 'undone') &&
       isSavedFiles(j.backups) &&
+      (j.placed === undefined || isSavedFiles(j.placed)) &&
       isSavedFiles(j.createdMetas) &&
       isSavedFiles(j.movedStale) &&
       Array.isArray(j.placing) &&
@@ -155,10 +159,30 @@ async function rollBack(targetAbs: string, undo: string, journal: UndoJournal, r
     }
     if (!(await present(dest)) || (await sha256File(dest)) !== entry.sha256) throw new Error(`the saved copy of ${entry.name} is gone`)
   }
-  for (const entry of [...journal.movedStale].reverse()) await attempt(entry.name, () => putBack(entry))
+  for (const entry of [...journal.movedStale].reverse()) {
+    await attempt(entry.name, async () => {
+      const dest = path.join(targetAbs, entry.name)
+      // a file that appeared under the name since stays
+      if ((await present(dest)) && (await sha256File(dest)) !== entry.sha256) await discard(path.join(undo, entry.name))
+      else await putBack(entry)
+    })
+  }
+  const placed = new Map((journal.placed ?? []).map((p) => [p.name, p.sha256]))
   for (const name of [...journal.placing].reverse()) {
     const backup = journal.backups.find((b) => b.name === name)
-    await attempt(name, () => (backup !== undefined ? putBack(backup) : withBusyRetry(() => fs.promises.rm(path.join(targetAbs, name), { force: true }), retry)))
+    await attempt(name, async () => {
+      const dest = path.join(targetAbs, name)
+      const ours = placed.get(name)
+      if (ours !== undefined && (await present(dest))) {
+        const now = await sha256File(dest)
+        if (now !== ours && now !== backup?.sha256) {
+          // neither the file from before nor the new one: changed since, it stays
+          await discard(path.join(undo, name))
+          return
+        }
+      }
+      await (backup !== undefined ? putBack(backup) : withBusyRetry(() => fs.promises.rm(dest, { force: true }), retry))
+    })
   }
   for (const entry of journal.createdMetas) {
     await attempt(entry.name, async () => {
@@ -357,7 +381,7 @@ export function createDeliveryWriter(retry: RetryPolicy = DEFAULT_RETRY, hooks: 
     const targetKey = undoKeyOf(targetRel)
     const undo = path.join(parentAbs, `${UNDO_PREFIX}${targetKey}-${tag}~`)
     const undoKey = path.resolve(undo).toLowerCase()
-    const journal: UndoJournal = { version: 1, target: targetRel, state: 'committing', backups: [], placing: [], createdMetas: [], movedStale: [], createdTarget: false, createdTargetMeta: null }
+    const journal: UndoJournal = { version: 1, target: targetRel, state: 'committing', backups: [], placing: [], placed: [], createdMetas: [], movedStale: [], createdTarget: false, createdTargetMeta: null }
     const saveJournal = (state: UndoJournal['state'] = 'committing'): Promise<void> => writeJournal(path.join(undo, JOURNAL), JSON.stringify({ ...journal, state }))
     let committing = false
     let committed = false
@@ -388,12 +412,18 @@ export function createDeliveryWriter(retry: RetryPolicy = DEFAULT_RETRY, hooks: 
       current = staging
       await fs.promises.mkdir(staging, { recursive: true })
       const digests: ManifestFile[] = []
+      const staged = new Map<string, string>()
       for (const f of plan.files) {
         current = path.join(staging, f.name)
-        if (f.source === null) await fs.promises.writeFile(current, serializeSidecar({ ...plan.sidecar, files: digests }), 'utf8')
-        else {
+        if (f.source === null) {
+          const text = serializeSidecar({ ...plan.sidecar, files: digests })
+          await fs.promises.writeFile(current, text, 'utf8')
+          staged.set(f.name, sha256Of(text))
+        } else {
           await fs.promises.copyFile(f.source, current)
-          digests.push({ name: f.name, sha256: await sha256File(current) })
+          const sha256 = await sha256File(current)
+          digests.push({ name: f.name, sha256 })
+          staged.set(f.name, sha256)
         }
       }
 
@@ -446,6 +476,7 @@ export function createDeliveryWriter(retry: RetryPolicy = DEFAULT_RETRY, hooks: 
         const newMeta = metaText !== null && !hadMeta
         if (newMeta) journal.createdMetas.push({ name: f.name + '.meta', sha256: sha256Of(metaText) })
         journal.placing.push(f.name)
+        journal.placed?.push({ name: f.name, sha256: staged.get(f.name) as string })
         await saveJournal()
         if (newMeta) {
           try {

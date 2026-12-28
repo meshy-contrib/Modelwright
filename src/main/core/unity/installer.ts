@@ -576,11 +576,28 @@ async function installUnlocked(
   return exists ? { action: 'upgraded', from: current, to: bundled, ...kept } : { action: 'installed', from: null, to: bundled, ...kept }
 }
 
-export async function uninstallBridgePlugin(projectDir: string, retry: RetryPolicy = DEFAULT_RETRY): Promise<PluginFilesResult> {
-  return withPackageLock(projectDir, () => uninstallUnlocked(projectDir, retry))
+/** A package that is neither a released version nor the bundled one is kept as a backup, like on an upgrade. */
+export async function uninstallBridgePlugin(
+  projectDir: string,
+  retry: RetryPolicy = DEFAULT_RETRY,
+  bundledPackageDir: string | null = null,
+  shipped: ShippedRegister = SHIPPED_PLUGINS
+): Promise<PluginFilesResult> {
+  return withPackageLock(projectDir, () => uninstallUnlocked(projectDir, retry, bundledPackageDir, shipped))
 }
 
-async function uninstallUnlocked(projectDir: string, retry: RetryPolicy): Promise<PluginFilesResult> {
+async function isUnchangedPackage(dest: string, version: string | null, bundledPackageDir: string | null, shipped: ShippedRegister): Promise<boolean> {
+  try {
+    if (version === null) return false
+    if (isShippedPackage(version, await fingerprintOfPackage(dest), shipped)) return true
+    if (bundledPackageDir === null || version !== (await readBundledPluginVersion(bundledPackageDir))) return false
+    return (await checkPackageAgainst(dest, await manifestOfPackage(bundledPackageDir))).every((problem) => problem.kind === 'missing')
+  } catch {
+    return false
+  }
+}
+
+async function uninstallUnlocked(projectDir: string, retry: RetryPolicy, bundledPackageDir: string | null, shipped: ShippedRegister): Promise<PluginFilesResult> {
   const dest = path.join(projectDir, 'Packages', BRIDGE_PACKAGE_NAME)
   await refuseLinkedPackage(dest, WHAT_REMOVE)
   await recoverInterruptedInstall(projectDir, dest, retry, 'auto').catch((e: unknown) => {
@@ -593,22 +610,25 @@ async function uninstallUnlocked(projectDir: string, retry: RetryPolicy): Promis
     return { action: removedEntry ? 'removed' : 'not-installed', from: null, to: null }
   }
   const from = await readPackageVersion(dest)
+  const keep = !(await isUnchangedPackage(dest, from, bundledPackageDir, shipped))
   const work = workDir(projectDir)
-  const trash = path.join(work, `bridge-old-${Date.now().toString(36)}`)
+  const trash = path.join(work, `${keep ? 'bridge-backup' : 'bridge-old'}-${Date.now().toString(36)}`)
   try {
     await fs.promises.mkdir(work, { recursive: true })
     try {
       await renameWithRetry(dest, trash, retry)
     } catch (e) {
       if (errnoCode(e) !== 'EXDEV') throw e
+      // Library/ is on another volume
+      if (keep) await fs.promises.cp(dest, trash, { recursive: true })
       await removeHalfPackage(dest, retry)
     }
   } catch (e) {
     throw ioFailure(e, WHAT_REMOVE, dest)
   }
-  await cleanWorkDir(projectDir, retry, [path.basename(trash)])
+  await cleanWorkDir(projectDir, retry, keep ? [] : [path.basename(trash)])
   await fs.promises.rmdir(workDir(projectDir)).catch(() => undefined)
-  return { action: 'removed', from, to: null }
+  return { action: 'removed', from, to: null, ...(keep ? { backup: path.relative(projectDir, trash).split(path.sep).join('/') } : {}) }
 }
 
 // manifest.json

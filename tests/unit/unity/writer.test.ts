@@ -560,6 +560,73 @@ describe('delivery rollback', () => {
     expect(leftovers(parent)).toEqual([])
   })
 
+  it('keeps a file that was changed after the write was cut off', async () => {
+    const project = createProject(root, 'AtomicCutEdited', { version: '2022.3.62f3', pluginVersion: '0.1.0' })
+    const parent = path.join(project, 'Assets', 'Modelwright')
+    const target = path.join(parent, 'WoodenChair_2cwxyz')
+    await writer(plan(project))
+    const model = path.join(target, 'WoodenChair.glb')
+    const emission = path.join(target, 'WoodenChair_Emission.png')
+    const added = path.join(target, 'WoodenChair_Notes.txt')
+    const old = fs.readFileSync(model, 'latin1')
+    const digest = (text: string): string => createHash('sha256').update(text).digest('hex')
+    // cut off behind three steps: the model replaced, a new file placed, a stale texture moved away
+    const undo = undoFolder(parent)
+    fs.mkdirSync(undo)
+    fs.copyFileSync(model, path.join(undo, 'WoodenChair.glb'))
+    fs.renameSync(emission, path.join(undo, 'WoodenChair_Emission.png'))
+    fs.writeFileSync(
+      path.join(undo, 'journal.json'),
+      journal({
+        backups: [{ name: 'WoodenChair.glb', sha256: digest(old) }],
+        placing: ['WoodenChair.glb', 'WoodenChair_Notes.txt'],
+        placed: [
+          { name: 'WoodenChair.glb', sha256: digest('glTF-binary-NEW') },
+          { name: 'WoodenChair_Notes.txt', sha256: digest('notes') }
+        ],
+        movedStale: [{ name: 'WoodenChair_Emission.png', sha256: sha(path.join(undo, 'WoodenChair_Emission.png')) }]
+      })
+    )
+    // all three were edited or put back by hand before the next send
+    fs.writeFileSync(model, 'glTF-binary-EDITED-IN-BLENDER')
+    fs.writeFileSync(added, 'my own notes')
+    fs.writeFileSync(emission, 'my own emission map')
+    expect(await recoverInterruptedWrites(project, parent)).toEqual(new Set())
+    expect(fs.readFileSync(model, 'latin1')).toBe('glTF-binary-EDITED-IN-BLENDER')
+    expect(fs.readFileSync(added, 'latin1')).toBe('my own notes')
+    expect(fs.readFileSync(emission, 'latin1')).toBe('my own emission map')
+    expect(leftovers(parent)).toEqual([])
+  })
+
+  it('takes back what the cut-off write placed when nothing touched it since', async () => {
+    const project = createProject(root, 'AtomicCutPlaced', { version: '2022.3.62f3', pluginVersion: '0.1.0' })
+    const parent = path.join(project, 'Assets', 'Modelwright')
+    const target = path.join(parent, 'WoodenChair_2cwxyz')
+    await writer(plan(project))
+    const before = snapshot(target)
+    const model = path.join(target, 'WoodenChair.glb')
+    const digest = (text: string): string => createHash('sha256').update(text).digest('hex')
+    const undo = undoFolder(parent)
+    fs.mkdirSync(undo)
+    fs.copyFileSync(model, path.join(undo, 'WoodenChair.glb'))
+    fs.writeFileSync(
+      path.join(undo, 'journal.json'),
+      journal({
+        backups: [{ name: 'WoodenChair.glb', sha256: sha(model) }],
+        placing: ['WoodenChair.glb', 'WoodenChair_Notes.txt'],
+        placed: [
+          { name: 'WoodenChair.glb', sha256: digest('glTF-binary-NEW') },
+          { name: 'WoodenChair_Notes.txt', sha256: digest('notes') }
+        ]
+      })
+    )
+    fs.writeFileSync(model, 'glTF-binary-NEW')
+    fs.writeFileSync(path.join(target, 'WoodenChair_Notes.txt'), 'notes')
+    expect(await recoverInterruptedWrites(project, parent)).toEqual(new Set())
+    expect(snapshot(target)).toEqual(before)
+    expect(leftovers(parent)).toEqual([])
+  })
+
   it('ignores a journal whose folder is a link or a file', async () => {
     const project = createProject(root, 'AtomicLinked', { version: '2022.3.62f3', pluginVersion: '0.1.0' })
     const parent = path.join(project, 'Assets', 'Modelwright')

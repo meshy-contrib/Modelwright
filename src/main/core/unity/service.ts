@@ -2652,7 +2652,7 @@ export function createUnityService(deps: UnityServiceDeps): UnityService {
   const uninstallPlugin = async (projectPath: string): Promise<PluginInstallResult> => {
     const project = await requireProject(projectPath)
     const editorWasOpen = project.openState === 'open'
-    const result = await uninstallBridgePlugin(project.path)
+    const result = await uninstallBridgePlugin(project.path, DEFAULT_RETRY, deps.paths.unityPlugin)
     await refreshProject(project.path)
     log.info('plugin uninstall', { project: project.path, ...result })
     return { action: result.action, to: result.to, editorWasOpen }

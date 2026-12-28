@@ -178,7 +178,8 @@ describe('paths', () => {
     expect(normalizeAssetsRelative('Assets/Modelwright')).toBe('Assets/Modelwright')
     expect(normalizeAssetsRelative('Assets\\Art\\Modelwright\\')).toBe('Assets/Art/Modelwright')
     expect(normalizeAssetsRelative('Assets')).toBe('Assets')
-    for (const bad of ['', 'Modelwright', 'Assets/../Packages', 'C:/x/Assets/Modelwright', '/Assets/Modelwright', 'Assets//Modelwright', 'Assets/.hidden', 'Assets/Skip~/x', 'Assets/foo.', 'Assets/foo./x', 'Assets/foo /x', 'AssetsExtra/x', 'Assets/a:b', 'Assets/a*b', 'Assets/a?b']) {
+    expect(normalizeAssetsRelative('Assets/Console/Auxiliary')).toBe('Assets/Console/Auxiliary')
+    for (const bad of ['', 'Modelwright', 'Assets/../Packages', 'C:/x/Assets/Modelwright', '/Assets/Modelwright', 'Assets//Modelwright', 'Assets/.hidden', 'Assets/Skip~/x', 'Assets/foo.', 'Assets/foo./x', 'Assets/foo /x', 'AssetsExtra/x', 'Assets/a:b', 'Assets/a*b', 'Assets/a?b', 'Assets/CON', 'Assets/Art/aux/Props', 'Assets/nul.models', 'Assets/COM1 .x/y']) {
       expect(normalizeAssetsRelative(bad), bad).toBeNull()
     }
   })
