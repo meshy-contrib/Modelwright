@@ -25,6 +25,7 @@ import type { WeightFixOutcome } from '@shared/mesh/skirtFix'
 import { exportPrims, plyBytes, stlBytes, writeObjWithTextures, NO_EXPORT_TRANSFORM } from './exports'
 import {
   computeSmoothNormals,
+  dropUnusedVertices,
   flatShadePrim,
   joinByMaterial,
   reorderPrim,
@@ -251,6 +252,7 @@ export async function runPostProcess(request: PostProcessRequest, onProgress: (p
           // a textured primitive needs TEXCOORD_0 to be valid glTF
           if (prim.uv0 === null && materialHasTexture(prim.material)) prim.uv0 = new Float32Array(vertexCount(prim) * 2)
           if (options.clean.weld) weldPrim(prim)
+          dropUnusedVertices(prim)
         }
       }
       dropEmpty(extracted)
@@ -377,6 +379,8 @@ export async function runPostProcess(request: PostProcessRequest, onProgress: (p
     const weightFix = options.weightFix ?? null
     if (skinned && weightFix !== null) {
       await run('weight_fix', () => {
+        // the fix reads one set of four weights: fold further sets into it first
+        capInfluences(doc, 4)
         weightFixOutcome = applyWeightFix(doc, weightFix)
       })
     }

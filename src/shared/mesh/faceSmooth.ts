@@ -586,6 +586,17 @@ export function smoothFace(input: FaceSmoothInput): number {
   const minMove = FEATURE.minMove * headHeight
   const maxMove = FEATURE.maxMove * headHeight
   let movedCount = 0
+  // the instances of each canonical vertex
+  const memberStart = new Uint32Array(count + 1)
+  for (let i = 0; i < remap.length; i++) memberStart[remap[i]! + 1] = memberStart[remap[i]! + 1]! + 1
+  for (let c = 0; c < count; c++) memberStart[c + 1] = memberStart[c + 1]! + memberStart[c]!
+  const members = new Uint32Array(remap.length)
+  const fill = memberStart.slice(0, count)
+  for (let i = 0; i < remap.length; i++) {
+    const c = remap[i]!
+    members[fill[c]!] = i
+    fill[c] = fill[c]! + 1
+  }
   const groupVertices: number[][] = Array.from({ length: groupIds.size + 1 }, () => [])
   for (let i = 0; i < count; i++) if (groupOf[i]! > 0) groupVertices[groupOf[i]!]!.push(i)
   const A = new Float64Array(36)
@@ -721,8 +732,8 @@ export function smoothFace(input: FaceSmoothInput): number {
       if (Math.abs(d) < minMove) continue
       if (d > maxMove) d = maxMove
       else if (d < -maxMove) d = -maxMove
-      for (let i = 0; i < remap.length; i++) {
-        if (remap[i] !== v) continue
+      for (let k = memberStart[v]!; k < memberStart[v + 1]!; k++) {
+        const i = members[k]!
         position[i * 3] = position[i * 3]! + nx * d
         position[i * 3 + 1] = position[i * 3 + 1]! + ny * d
         position[i * 3 + 2] = position[i * 3 + 2]! + nz * d

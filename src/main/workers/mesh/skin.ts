@@ -3,6 +3,8 @@
 import type { Accessor, Document, Primitive } from '@gltf-transform/core'
 
 const EPSILON = 1e-4
+/** Sums of 8-bit weights are off by up to 2 / 255. */
+const SUM_TOLERANCE = 0.01
 
 export interface SkinSet {
   joints: Accessor
@@ -39,6 +41,7 @@ export function capInfluences(doc: Document, limit: number): void {
       const w: number[] = []
       let max = 0
       let maxJoint = 0
+      let repaired = false
       for (let i = 0; i < count; i++) {
         const pairs: Array<[number, number]> = []
         for (const set of sets) {
@@ -60,9 +63,12 @@ export function capInfluences(doc: Document, limit: number): void {
           if (pair[0] > maxJoint) maxJoint = pair[0]
         })
         // a vertex without weights collapses to the origin: bind it to joint 0
-        if (kept.length === 0) weights[i * 4] = 1
+        if (kept.length === 0) {
+          weights[i * 4] = 1
+          repaired = true
+        } else if (Math.abs(sum - 1) > SUM_TOLERANCE) repaired = true
       }
-      if (max <= cap && sets.length === 1) continue
+      if (max <= cap && sets.length === 1 && !repaired) continue
       const buffer = first.joints.getBuffer()
       prim.setAttribute('JOINTS_0', doc.createAccessor().setType('VEC4').setArray(maxJoint <= 255 ? Uint8Array.from(joints) : joints).setBuffer(buffer))
       prim.setAttribute('WEIGHTS_0', doc.createAccessor().setType('VEC4').setArray(weights).setBuffer(buffer))

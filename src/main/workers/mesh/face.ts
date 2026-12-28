@@ -7,33 +7,36 @@ import type { PipelineFaceOutcome } from '@shared/domain/postprocess'
 import { headWeightsFromSkin, rgbaSampler, smoothFace } from '@shared/mesh/faceSmooth'
 import type { WorkPrim } from './geometry'
 import { decodeRgba } from './pixels'
+import type { RgbaImage } from './pixels'
 import { listMeshNodes, readFloats } from './scene'
 
 type Sampler = (u: number, v: number, out: Float32Array) => void
+/** Decoded base colour images. Materials can share one with different colour factors. */
+type Pixels = Map<Texture, RgbaImage | null>
 
-async function samplerFor(material: Material | null, cache: Map<Texture, Sampler | null>): Promise<Sampler | null> {
+async function samplerFor(material: Material | null, cache: Pixels): Promise<Sampler | null> {
   if (material === null) return null
   const texture = material.getBaseColorTexture()
   if (texture === null) return null
-  const hit = cache.get(texture)
-  if (hit !== undefined) return hit
-  let sampler: Sampler | null = null
-  const image = texture.getImage()
-  if (image !== null && texture.getMimeType() !== 'image/ktx2') {
-    try {
-      const decoded = await decodeRgba(image)
-      sampler = rgbaSampler(decoded.data, decoded.width, decoded.height, material.getBaseColorFactor())
-    } catch {
-      sampler = null
+  let decoded = cache.get(texture)
+  if (decoded === undefined) {
+    decoded = null
+    const image = texture.getImage()
+    if (image !== null && texture.getMimeType() !== 'image/ktx2') {
+      try {
+        decoded = await decodeRgba(image)
+      } catch {
+        decoded = null
+      }
     }
+    cache.set(texture, decoded)
   }
-  cache.set(texture, sampler)
-  return sampler
+  return decoded === null ? null : rgbaSampler(decoded.data, decoded.width, decoded.height, material.getBaseColorFactor())
 }
 
 export async function smoothPrimFaces(prims: readonly WorkPrim[]): Promise<PipelineFaceOutcome> {
   let vertices = 0
-  const cache = new Map<Texture, Sampler | null>()
+  const cache: Pixels = new Map()
   for (const prim of prims) {
     const sampler = await samplerFor(prim.material, cache)
     vertices += smoothFace({ position: prim.position, normal: prim.normal, uv: prim.uv0, indices: prim.indices, sampleColour: sampler, headWeight: null })
@@ -43,7 +46,7 @@ export async function smoothPrimFaces(prims: readonly WorkPrim[]): Promise<Pipel
 
 export async function smoothDocumentFaces(doc: Document): Promise<PipelineFaceOutcome> {
   let vertices = 0
-  const cache = new Map<Texture, Sampler | null>()
+  const cache: Pixels = new Map()
   const bones = new Set(doc.getRoot().listSkins().flatMap((skin) => skin.listJoints()))
   // the Head joint and everything under it (eyes, jaw, hair bones)
   const underHead = (joint: Node): boolean => {
@@ -58,7 +61,7 @@ export async function smoothDocumentFaces(doc: Document): Promise<PipelineFaceOu
   return { vertices }
 }
 
-async function smoothPrimitive(prim: Primitive, isHeadJoint: ((index: number) => boolean) | null, cache: Map<Texture, Sampler | null>): Promise<number> {
+async function smoothPrimitive(prim: Primitive, isHeadJoint: ((index: number) => boolean) | null, cache: Pixels): Promise<number> {
   const positionAccessor = prim.getAttribute('POSITION')
   const indicesAccessor = prim.getIndices()
   if (positionAccessor === null || indicesAccessor === null || prim.getMode() !== Primitive.Mode.TRIANGLES) return 0

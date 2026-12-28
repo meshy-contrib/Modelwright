@@ -315,15 +315,17 @@ export function mapSkeleton(input: SkeletonInput, overrides: MappingOverrides = 
   }
   const height = work.length > 0 && maxY - minY > 1e-6 ? maxY - minY : 1
 
+  // A helper is followed only when the chain goes on below it and no other child does: a twist joint in the middle of an arm.
   const computeDepth = (n: number): number => {
     const w = work[n]!
-    let best = -1, bestDepth = -1
+    let best = -1, bestScore = -Infinity
     for (const c of w.children) {
       const d = computeDepth(c)
       const cw = work[c]!
+      if (cw.helper && d === 0) continue
       const score = cw.helper ? d - 1000 : d
-      if (score > bestDepth) {
-        bestDepth = score
+      if (score > bestScore) {
+        bestScore = score
         best = c
       }
     }
@@ -743,7 +745,11 @@ export function mapSkeleton(input: SkeletonInput, overrides: MappingOverrides = 
   const joints: RigJoint[] = work.map((w) => {
     const node = nodes[w.index]!
     const { q } = m4Decompose(node.world)
-    const next = w.next >= 0 && !work[w.next]!.helper ? w.next : w.children.find((c) => !work[c]!.helper) ?? w.next
+    let next = w.next >= 0 && !work[w.next]!.helper ? w.next : w.children.find((c) => !work[c]!.helper) ?? w.next
+    // through helpers to the next joint of the chain
+    let through = next
+    for (let steps = 0; through >= 0 && work[through]!.helper && steps < work.length; steps++) through = work[through]!.next
+    if (through >= 0) next = through
     let direction: Vec3 | null = null
     let length = 0
     if (next >= 0) {

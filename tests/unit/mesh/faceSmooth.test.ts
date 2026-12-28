@@ -83,6 +83,17 @@ describe('face smoothing', () => {
     expect(await smoothDocumentFaces(await rigged(head, ['Head'], 100))).toEqual(inMetres)
   })
 
+  it('reads the colours of each material that shares a texture', async () => {
+    const alone = await smoothDocumentFaces(await rigged(sphere(carvedEye, paintHead), ['Head']))
+    const doc = await rigged(sphere(carvedEye, paintHead), ['Head'])
+    const mesh = doc.getRoot().listMeshes()[0]!
+    const lit = mesh.listPrimitives()[0]!
+    // a nearly black copy in front of it: no skin to find there
+    const dark = lit.clone().setMaterial(lit.getMaterial()!.clone().setBaseColorFactor([0.05, 0.05, 0.05, 1]))
+    mesh.removePrimitive(lit).addPrimitive(dark).addPrimitive(lit)
+    expect(await smoothDocumentFaces(doc)).toEqual(alone)
+  })
+
   it('ignores a head in the name of a node above the skeleton', async () => {
     const doc = await rigged(sphere(carvedEye, paintHead), ['Hips', 'Head'])
     const hips = doc.getRoot().listNodes().find((node) => node.getName() === 'Hips')!

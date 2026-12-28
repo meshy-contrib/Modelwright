@@ -775,10 +775,12 @@ export function neuronClips(model: NeuronModel, settings: NeuronRigSettings = NE
         const s = j.segment
         const share = Math.pow(0.5, s)
         const angles = new Float32Array(keys)
+        // action: each segment starts a little after the one before it, and all are back at rest on the last key
+        const delay = Math.min(0.5, 0.08 * s)
         for (let key = 0; key < keys; key++) {
           const t = times[key]! / duration
           angles[key] = name === 'action'
-            ? amplitude * share * Math.sin(Math.PI * Math.max(0, Math.min(1, t - 0.08 * s)) )
+            ? amplitude * share * Math.sin(Math.PI * Math.max(0, Math.min(1, (t - delay) / (1 - delay))))
             : amplitude * share * Math.sin(2 * Math.PI * cycles * t + phase - (s * Math.PI) / 4)
         }
         tracks.push({ joint: k, path: 'rotation', times, values: quaternionKeys(axis, angles) })

@@ -43,6 +43,7 @@ function footHeading(graph: RigGraph, foot: RigJoint, toes: RigJoint | null): Ve
   return vLength(flat) >= 0.35 * vLength(along) ? vUnit(flat) : null
 }
 
+/** The joint of `role` under `joint`: a child, or the first one found below a helper child (a twist joint in the middle of a thigh). */
 function child(graph: RigGraph, joint: RigJoint, role: RigJoint['role']): RigJoint | null {
   for (const index of joint.children) {
     const c = graph.joints[index]
@@ -51,6 +52,11 @@ function child(graph: RigGraph, joint: RigJoint, role: RigJoint['role']): RigJoi
   for (const index of joint.children) {
     const c = graph.joints[index]
     if (c !== undefined && c.role === role && !c.helper) return c
+  }
+  for (const index of joint.children) {
+    const c = graph.joints[index]
+    const below = c !== undefined && c.helper ? child(graph, c, role) : null
+    if (below !== null) return below
   }
   return null
 }

@@ -86,6 +86,21 @@ function rebuildVertices(p: WorkPrim, source: Uint32Array, count: number, remap:
   for (let i = 0; i < idx.length; i++) idx[i] = remap[idx[i]!]!
 }
 
+/** Vertices no triangle uses would count in the bounds. */
+export function dropUnusedVertices(p: WorkPrim): void {
+  const used = new Uint8Array(vertexCount(p))
+  let count = 0
+  const idx = p.indices
+  for (let i = 0; i < idx.length; i++) {
+    const v = idx[i]!
+    if (used[v] === 0) {
+      used[v] = 1
+      count++
+    }
+  }
+  if (count < used.length) compactPrim(p)
+}
+
 export function compactPrim(p: WorkPrim): void {
   const n = vertexCount(p)
   const remap = new Int32Array(n).fill(-1)

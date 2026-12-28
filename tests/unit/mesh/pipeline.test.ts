@@ -393,6 +393,26 @@ describe('LOD chain without a level 0', () => {
   })
 })
 
+describe('stray vertices', () => {
+  it('measures the height without a vertex no triangle uses', async () => {
+    const mesh = box([-0.5, 0, -0.5], [0.5, 1, 0.5])
+    mesh.position.push(0, 10, 0)
+    mesh.normal.push(0, 1, 0)
+    mesh.uv.push(0, 0)
+    const doc = new Document()
+    addMesh(doc, 'crate', [{ mesh, material: null }])
+    const input = path.join(dir, 'stray.glb')
+    await saveGlb(doc, input)
+    const options = baseOptions('Crate')
+    const result = await runPostProcess(
+      request(input, path.join(dir, 'stray-out'), { ...options, normalize: { ...options.normalize, pivot: 'bottom-center', scale: { axis: 'height', meters: 2 } } }),
+      () => {}
+    )
+    expect(result.manifest.transform.scaleApplied).toBeCloseTo(2, 6)
+    expect(result.manifest.bounds.max[1]).toBeCloseTo(2, 6)
+  })
+})
+
 describe('assembly', () => {
   it('drops the known front once the model is turned', async () => {
     const doc = new Document()
