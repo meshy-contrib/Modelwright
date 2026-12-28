@@ -11,7 +11,7 @@ The installer updates itself. For the portable build and the zip, download the n
 This version is about files and costs: the asset library, your own files in Unity projects and the costs of cloud tasks are better protected, and a set of problems that damaged models, repainted textures or motions are fixed.
 
 **Improved**
-- Unity plugin 0.1.38: materials look as in a direct import, a model of several parts gets a collider on every part, and the playground places a model by what is drawn; sending upgrades the plugin in the project
+- Unity plugin 0.1.38: materials look as in a direct import, a model of several parts gets a collider on every part, and the playground places a model by the size of what it shows; sending upgrades the plugin in the project
 - When an import would take a model past 32 motions, you choose which to keep
 - WebP textures can be repainted; importing .gltf, OBJ and FBX keeps their scenes and the textures next to them
 - Post-processing a large model that keeps its faces and gets three LODs is about five times faster
@@ -28,7 +28,7 @@ This version is about files and costs: the asset library, your own files in Unit
 
 ## 0.1.36 (2026-12-01)
 
-This version follows the providers and revises the interface text: models that are switched off, or soon will be, move to their successors by themselves, and the wording is shorter and consistent throughout.
+This version keeps up with changes at the providers and revises the interface text: models that are switched off, or soon will be, move to their successors by themselves, and the wording is shorter and consistent throughout.
 
 **Improved**
 - Retired models move to their successors: Qwen3.8-Flash, Kimi K3, Claude Sonnet 5.5, GPT Image 2.5 Flare; a relay address you typed in keeps its names

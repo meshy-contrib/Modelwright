@@ -128,7 +128,7 @@ Unity isn't the only place to use a character. I also made a small browser game,
 | Asset library | `Documents\Modelwright`, can be moved in Settings | `Modelwright-Data\Library` |
 | Settings, keys, logs | `%APPDATA%\Modelwright` | `Modelwright-Data` |
 
-Settings → Asset library → "Where files live" shows how much each place takes and clears caches in one click. The uninstaller asks whether to remove your data as well.
+Settings → Asset library → "Storage locations" shows how much each place takes and clears caches in one click. The uninstaller asks whether to remove your data as well.
 
 ## Feedback
 
@@ -206,4 +206,4 @@ The background-removal model `u2netp.onnx`, ONNX Runtime and the Draco and Basis
 
 ## License
 
-Modelwright is free and open source under the [MIT license](LICENSE). Third-party components are listed in [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt). The images of the whale girl (大肥鱼) in `docs` are not under MIT: they are CC BY-NC-SA 4.0, from the [whale girl asset library](https://github.com/TreapGoGo/deepseek-whale-girl).
+Modelwright is free and open source under the [MIT license](LICENSE). Third-party components are listed in [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt). The images of the whale girl (大肥鱼) in `docs` are not under MIT. She is a community character (original by 上善无形, maid version by ZipZipPipe), drawn from the sheets of the [whale girl asset library](https://github.com/TreapGoGo/deepseek-whale-girl), CC BY-NC-SA 4.0.

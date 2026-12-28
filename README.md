@@ -143,7 +143,7 @@ Windows 10 / 11，引擎目前只接了 Unity。
 
 ## 反馈
 
-Bug 和建议提到 [Issues](https://github.com/chenyihang98-pixel/Modelwright/issues)，写上版本号和操作步骤，最好附上日志（设置 → 语言与关于 → 打开日志，里面没有密钥）。也可以直接在 B 站视频下面留言。
+Bug 和建议提到 [Issues](https://github.com/chenyihang98-pixel/Modelwright/issues)，写上版本号和操作步骤，最好附上日志（设置 → 语言与关于 → 打开日志目录，里面没有密钥）。也可以直接在 B 站视频下面留言。
 
 ## 源码
 

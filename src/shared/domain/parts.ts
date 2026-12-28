@@ -161,8 +161,9 @@ export type PartModelResult = Pick<PartModel, 'jobId' | 'assetId' | 'versionId' 
 
 // plan
 
+/** The three gates are where the user confirms before the flow goes on. */
 export type PartsGate =
-  | 'plan'
+  | 'plan' // gate one: whole or in parts, and which parts
   | 'sheets'
   | 'sheets_review' // gate two: look at the sheets
   | 'models'
