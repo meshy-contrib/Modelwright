@@ -521,7 +521,8 @@ function SendDialog({
 
   const busy = phase === 'sending'
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>): void => {
-    if (event.key !== 'Enter' || event.defaultPrevented || event.nativeEvent.isComposing || isInteractive(event.target)) return
+    // a held key repeats: the Enter that opened the dialog must not send, nor the one that sent close the result
+    if (event.key !== 'Enter' || event.repeat || event.defaultPrevented || event.nativeEvent.isComposing || isInteractive(event.target)) return
     if (phase === 'plan' && canSend) {
       event.preventDefault()
       if (flying.length === 0) void send()

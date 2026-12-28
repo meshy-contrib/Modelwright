@@ -106,6 +106,8 @@ export class ImageLayers {
     const was = before === null ? 0 : (before.heal[at] as number)
     const fresh = (tile.heal[at] as number) === 0
     tile.heal[at] = Math.max(was, value)
+    // the fill lies under the paint: paint from earlier strokes fades by as much, or it would hide the fill
+    if (before !== null) tile.paint[at * 4 + 3] = Math.round((before.paint[at * 4 + 3] as number) * (1 - value / 255))
     if (fresh) {
       tile.fill[at * 3] = r
       tile.fill[at * 3 + 1] = g
@@ -190,6 +192,11 @@ export class ImageLayers {
   healWeight(texel: number): number {
     const tile = this.tiles.get(this.tileOf(texel))
     return tile === undefined ? 0 : (tile.heal[this.within(texel)] as number)
+  }
+
+  paintWeight(texel: number): number {
+    const tile = this.tiles.get(this.tileOf(texel))
+    return tile === undefined ? 0 : (tile.paint[this.within(texel) * 4 + 3] as number)
   }
 
   setFill(texel: number, r: number, g: number, b: number): void {

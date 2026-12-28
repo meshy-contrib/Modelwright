@@ -51,6 +51,7 @@ export function PartsModels({ plan, onPlan, provider, ceiling, characterName }: 
   const [rightsOk, setRightsOk] = useState(false)
   const [picking, setPicking] = useState<string | null>(null)
   const processed = useRef(new Set<string>())
+  const retries = useRef(new Map<string, number>())
   const latest = useRef(plan)
   latest.current = plan
 
@@ -148,6 +149,12 @@ export function PartsModels({ plan, onPlan, provider, ceiling, characterName }: 
           presentError(thrown)
           // the finished model was deleted
           if (isErrorKind(thrown, 'not_found')) await apply((newest) => partModelLost(newest, part.spec.id, jobId)).catch(presentError)
+          else {
+            // a read that failed once is tried again with the next change, three times in all
+            const tries = (retries.current.get(jobId) ?? 0) + 1
+            retries.current.set(jobId, tries)
+            if (tries < 3) processed.current.delete(jobId)
+          }
         }
       })()
     }

@@ -49,10 +49,12 @@ interface CredentialBlockProps {
   several: boolean
   /** `auto` = main probes. */
   region: string | null
+  /** The address the key is tested against, when the user set one. */
+  baseUrl: string | null
   onChanged: () => void
 }
 
-function CredentialBlock({ catalog, mode, several, region, onChanged }: CredentialBlockProps) {
+function CredentialBlock({ catalog, mode, several, region, baseUrl, onChanged }: CredentialBlockProps) {
   const { t } = useTranslation('settings')
   const { t: tc } = useTranslation('common')
   const text = useText()
@@ -60,10 +62,15 @@ function CredentialBlock({ catalog, mode, several, region, onChanged }: Credenti
   const regionLabel = useRegionLabel(catalog)
   const f = useFormat()
   const first = mode.slots[0] as KeySlot
-  const test = useSecretTest(first, () => {
-    void useProvidersStore.getState().refreshStatus()
-    if (catalog.balance) void useProvidersStore.getState().refreshBalance(catalog.id, true)
-  })
+  // a result holds for one address
+  const test = useSecretTest(
+    first,
+    () => {
+      void useProvidersStore.getState().refreshStatus()
+      if (catalog.balance) void useProvidersStore.getState().refreshBalance(catalog.id, true)
+    },
+    `${region ?? ''}|${baseUrl ?? ''}`
+  )
   const complete = useSecretsStore((s) => mode.slots.every((slot) => s.statuses.find((row) => row.slot === slot)?.present === true))
   const pair = mode.slots.length > 1
 
@@ -528,6 +535,7 @@ export function ProviderCard({ catalog, status, isDefault }: ProviderCardProps) 
                   mode={mode}
                   several={modes.length > 1}
                   region={catalog.regions.length > 0 ? settings.region : null}
+                  baseUrl={settings.baseUrl}
                   onChanged={() => {
                     void useProvidersStore.getState().refreshStatus()
                   }}

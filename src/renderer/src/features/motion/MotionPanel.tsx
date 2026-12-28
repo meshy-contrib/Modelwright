@@ -15,7 +15,7 @@ import { JOINT_ROLES, mapSkeleton } from '@shared/motion/rigGraph'
 import type { JointRole, JointSide, RigGraph } from '@shared/motion/rigGraph'
 import { FEASIBLE_WALK_REVISION, MOTION_REVISION, MOTION_STANCES, MOTION_TEMPLATES, MOTION_TEMPLATE_IDS, PARAM_RANGES, PART_TARGETS, PLANTED_RUN_REVISION, defaultStance, isKnownRevision, normaliseParams, partJoints, legCapability, newerFormulaFor, partTargetMissing, sampleClip, wavePalm, walkFeasibility, walkStrideLimit, walkStrideRange } from '@shared/motion/templates'
 import type { MotionParamKey, MotionParams, MotionStance, MotionTemplateId } from '@shared/motion/templates'
-import { ErrorCallout, HistoryBar } from '@/features/common'
+import { ConfirmDialog, ErrorCallout, HistoryBar } from '@/features/common'
 import { announceJobCreated } from '@/features/queue'
 import { useAsyncCallback, useHotkey, useInvoke } from '@/hooks'
 import { errorMessage, useFormat, useLocale, useTranslation } from '@/i18n'
@@ -1142,9 +1142,18 @@ function MotionStudio({ shown, version }: { shown: Shown; version: AssetVersion 
                       <Button size="sm" variant="ghost" aria-label={t('motion.saved.edit')} disabled={busy || !isKnownRevision(recipeRevision(recipe))} onClick={() => loadRecipe(recipe)}>
                         <Pencil aria-hidden />
                       </Button>
-                      <Button size="sm" variant="ghost" aria-label={t('motion.saved.remove')} disabled={busy} onClick={() => void removeRecipe(recipe)}>
-                        <Trash2 aria-hidden />
-                      </Button>
+                      <ConfirmDialog
+                        tone="danger"
+                        trigger={
+                          <Button size="sm" variant="ghost" aria-label={t('motion.saved.remove')} disabled={busy}>
+                            <Trash2 aria-hidden />
+                          </Button>
+                        }
+                        title={t('motion.removeTitle', { name: recipe.name })}
+                        description={t('motion.removeBody')}
+                        confirmLabel={t('motion.saved.remove')}
+                        onConfirm={() => removeRecipe(recipe)}
+                      />
                     </li>
                   ))}
                 </ul>
@@ -1180,9 +1189,18 @@ function MotionStudio({ shown, version }: { shown: Shown; version: AssetVersion 
                         </span>
                         <span className="truncate text-xs text-muted">{t('motion.imported.item', { source: clip.source, duration: f.number(Math.max(0, clip.keys - 1) / clip.fps, 1), tracks: new Set(clip.tracks.map((track) => track.joint)).size })}</span>
                       </div>
-                      <Button size="sm" variant="ghost" aria-label={t('motion.imported.remove')} disabled={busy} onClick={() => void removeImported(clip)}>
-                        <Trash2 aria-hidden />
-                      </Button>
+                      <ConfirmDialog
+                        tone="danger"
+                        trigger={
+                          <Button size="sm" variant="ghost" aria-label={t('motion.imported.remove')} disabled={busy}>
+                            <Trash2 aria-hidden />
+                          </Button>
+                        }
+                        title={t('motion.removeTitle', { name: clip.name })}
+                        description={t('motion.removeBody')}
+                        confirmLabel={t('motion.imported.remove')}
+                        onConfirm={() => removeImported(clip)}
+                      />
                     </li>
                   ))}
                 </ul>

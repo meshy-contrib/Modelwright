@@ -99,7 +99,7 @@ export class PaintSession {
   private state: PaintState = { tool: 'heal', radius: PAINT_RADIUS.initial, colour: [128, 128, 128], opacity: 1, hardness: HARDNESS.paint, canUndo: false, canRedo: false, dirty: false, busy: false, comparing: false, strokes: 0, notice: null }
   private undoList: Array<Map<number, StrokeRecord>> = []
   private redoList: Array<Map<number, StrokeRecord>> = []
-  private stroke: { pointer: number; touched: Set<number>; lastX: number; lastY: number; texels: number; tool: 'heal' | 'paint' | 'erase'; first: { image: number; texel: number } | null } | null = null
+  private stroke: { pointer: number; touched: Set<number>; lastX: number; lastY: number; texels: number; tool: 'heal' | 'paint' | 'erase'; first: { image: number; texel: number } | null; overPaint: boolean } | null = null
   private readonly regionCell: number
   private spaceHeld = false
   private solveToken = 0
@@ -410,7 +410,7 @@ export class PaintSession {
     // stops a pending fill, the end of this stroke starts a new one
     this.solveToken++
     this.stillCamera()
-    this.stroke = { pointer: event.pointerId, touched: new Set(), lastX: at.x, lastY: at.y, texels: 0, tool, first: null }
+    this.stroke = { pointer: event.pointerId, touched: new Set(), lastX: at.x, lastY: at.y, texels: 0, tool, first: null, overPaint: false }
     this.lastFill = null
     this.deps.controls.enableZoom = false
     try {
@@ -602,8 +602,10 @@ export class PaintSession {
       if (tool === 'heal') {
         const d = texel * 4
         const c = fillColour ?? [layers.base[d] as number, layers.base[d + 1] as number, layers.base[d + 2] as number]
+        const painted = layers.paintWeight(texel) !== 0
         changed = layers.healAt(texel, weight, c[0] as number, c[1] as number, c[2] as number)
         if (changed && stroke.first === null) stroke.first = { image: slot, texel }
+        if (changed && painted) stroke.overPaint = true
       } else if (tool === 'paint') changed = layers.paintAt(texel, weight * this.state.opacity, r, g, b)
       else changed = layers.eraseAt(texel, weight)
       if (changed) stroke.texels++
@@ -660,7 +662,7 @@ export class PaintSession {
     }
     this.flush()
     this.patch({})
-    this.solve(stroke.tool === 'heal' ? stroke.first : null)
+    this.solve(stroke.tool === 'heal' ? stroke.first : null, stroke.overPaint)
   }
 
   private cancelStroke(): void {
@@ -717,7 +719,8 @@ export class PaintSession {
 
   // fill
 
-  private solve(scrubbed: { image: number; texel: number } | null = null): void {
+  /** `overPaint`: the stroke took paint away, which shows whatever the fill comes to. */
+  private solve(scrubbed: { image: number; texel: number } | null = null, overPaint = false): void {
     const token = ++this.solveToken
     const waiting = this.pictures.filter((picture) => picture.layers.healTiles().length > 0)
     if (waiting.length === 0) {
@@ -726,11 +729,11 @@ export class PaintSession {
       return
     }
     this.patch({ busy: true })
-    setTimeout(() => void this.solveNow(token, waiting, scrubbed), 0)
+    setTimeout(() => void this.solveNow(token, waiting, scrubbed, overPaint), 0)
   }
 
   /** Yields between regions. A newer solve stops this one. */
-  private async solveNow(token: number, waiting: Picture[], scrubbed: { image: number; texel: number } | null): Promise<void> {
+  private async solveNow(token: number, waiting: Picture[], scrubbed: { image: number; texel: number } | null, overPaint: boolean): Promise<void> {
     const stale = (): boolean => token !== this.solveToken || this.disposed
     let since = performance.now()
     const breathe = async (): Promise<boolean> => {
@@ -818,7 +821,7 @@ export class PaintSession {
         }
         if (id === askedRegion) {
           if (result.rivals) rivals = true
-          if (targets >= 200 && moved < targets * 0.005) unchanged = true
+          if (targets >= 200 && moved < targets * 0.005 && !overPaint) unchanged = true
         }
         if (!(await breathe())) {
           return

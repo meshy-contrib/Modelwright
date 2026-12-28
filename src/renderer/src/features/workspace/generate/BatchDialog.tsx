@@ -169,20 +169,27 @@ export function BatchDialog({ onClose }: { onClose: () => void }) {
     if (unknown.length === 0) return
     let stale = false
     let next = 0
+    const failed: string[] = []
     const worker = async (): Promise<void> => {
       while (!stale) {
         const brief = unknown[next++]
         if (brief === undefined) return
         const answer = await invoke('prompt:direct', { requestId: crypto.randomUUID(), brief, platform, style, assetType: null, provider, imageIds: [], mode: 'offline' }).then(
           (result) => recognisedType(result.asset.assetType),
-          () => null
+          () => undefined
         )
-        RECOGNISED.set(brief, answer)
+        if (answer === undefined) {
+          if (stale) return
+          failed.push(brief)
+        }
+        RECOGNISED.set(brief, answer ?? null)
       }
     }
     void Promise.all(Array.from({ length: Math.min(RECOGNISE_AT_ONCE, unknown.length) }, worker)).then(() => setRecognitions((count) => count + 1))
     return () => {
       stale = true
+      // a failed request is asked again next time
+      for (const brief of failed) RECOGNISED.delete(brief)
     }
   }, [briefs])
   const rowTypes = useMemo(() => {

@@ -112,6 +112,26 @@ describe('SendToUnityDialog', () => {
     expect(selected()).toContain('Main')
   })
 
+  it('sends on Enter, and not on an Enter that is held down', async () => {
+    useEngineStore.setState({ projects: [OTHER], missingProjects: [] })
+    answers['engine:projects'] = { projects: [OTHER], missing: [] }
+    // the attempt is what counts here
+    invoke.mockImplementation((channel: string) => (channel === 'jobs:create' ? Promise.reject(new Error('refused')) : Promise.resolve(answers[channel] ?? null)))
+    await open()
+    expect(selected()).toContain('Other')
+    // the plan is asked for a moment after the project is chosen
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 200))
+    })
+    expect(button('Send').getAttribute('aria-disabled')).not.toBe('true')
+    const dialog = document.querySelector<HTMLElement>('[role="dialog"]')!
+    const sent = (): number => invoke.mock.calls.filter(([channel]) => channel === 'jobs:create').length
+    await act(async () => void dialog.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', repeat: true, bubbles: true })))
+    expect(sent()).toBe(0)
+    await act(async () => void dialog.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })))
+    expect(sent()).toBe(1)
+  })
+
   it('sends to none of the projects the connection card has found until one is chosen', async () => {
     useEngineStore.setState({ projects: [], missingProjects: [] })
     answers['engine:projects'] = { projects: [], missing: [] }
