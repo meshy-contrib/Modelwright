@@ -317,7 +317,8 @@ export async function compose(options: ComposeOptions): Promise<Composition> {
     holdScratch: (target) => scratchHolds.hold(target),
     requestErase: () => {
       eraseRequested = true
-    }
+    },
+    eraseRequested: () => eraseRequested
   }
 
   const services: Services = {
@@ -462,6 +463,17 @@ export async function compose(options: ComposeOptions): Promise<Composition> {
     services,
 
     async start(): Promise<void> {
+      if (db.newer().length > 0) {
+        log.warn('the database was last written by a newer version', { owners: db.newer() })
+        notice({
+          level: 'warn',
+          message: {
+            zh: '这份数据被更新版本的模匠用过，当前版本可能显示不全。建议换回新版本。',
+            en: 'This data was last used by a newer version of Modelwright, and this version may not show all of it. Switch back to the newer version.',
+            ja: 'このデータは新しいバージョンの Modelwright で使われています。このバージョンでは一部が表示されないことがあります。新しいバージョンに戻してください。'
+          }
+        })
+      }
       flushBootNotices(BOOT_NOTICE_FALLBACK_MS)
       await syncBridge(settings.get(), false)
       await scratchHolds.exclusive(() => sweepLeftoversAtStart(storageDeps)).catch((error: unknown) => log.warn('scratch sweep failed', { error: messageOf(error) }))

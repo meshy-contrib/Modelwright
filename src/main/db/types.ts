@@ -30,6 +30,8 @@ export interface Db {
   transaction<T>(fn: () => T): T
   /** Applies pending migrations in order, tracked per `owner` in `_migrations`. */
   migrate(owner: string, migrations: readonly Migration[]): void
+  /** Owners with more migrations in the file than this version of the app has: a newer version wrote it. */
+  newer(): string[]
   close(): void
 }
 

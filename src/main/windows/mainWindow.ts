@@ -1,4 +1,4 @@
-import { BrowserWindow, Menu, screen, shell } from 'electron'
+import { BrowserWindow, Menu, app, screen, shell } from 'electron'
 import type { Session } from 'electron'
 import type { Logger } from '@shared/common'
 import { safeExternalUrl } from './external'
@@ -28,6 +28,8 @@ export interface MainWindowOptions {
   onVisibility: (state: { minimized: boolean }) => void
   /** The page crashed too often to be reloaded again. */
   onCrashLoop: () => void
+  /** True once all data is to be erased: unsaved work no longer holds the window open. */
+  leaveUnasked: () => boolean
   log: Logger
 }
 
@@ -143,10 +145,22 @@ export function createMainWindow(options: MainWindowOptions): BrowserWindow {
     reportState()
   })
 
+  // a quit ends the page's process as 'killed', and so does the Task Manager
+  let quitting = false
+  const onBeforeQuit = (): void => {
+    quitting = true
+  }
+  app.on('before-quit', onBeforeQuit)
+  contents.on('will-prevent-unload', (event) => {
+    if (options.leaveUnasked()) event.preventDefault()
+    // the page asks about unsaved work and the window stays
+    else quitting = false
+  })
+
   let crashes: number[] = []
   contents.on('render-process-gone', (_event, details) => {
     log.error('renderer process gone', { reason: details.reason, exitCode: details.exitCode })
-    if (details.reason === 'clean-exit' || details.reason === 'killed' || win.isDestroyed()) return
+    if (details.reason === 'clean-exit' || (details.reason === 'killed' && quitting) || win.isDestroyed()) return
     const now = Date.now()
     crashes = [...crashes.filter((at) => now - at < CRASH_WINDOW_MS), now]
     if (crashes.length <= CRASH_RELOADS) contents.reload()
@@ -174,6 +188,7 @@ export function createMainWindow(options: MainWindowOptions): BrowserWindow {
   }
 
   win.on('closed', () => {
+    app.off('before-quit', onBeforeQuit)
     if (mainWindow === win) mainWindow = null
   })
   return win

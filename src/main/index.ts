@@ -160,6 +160,7 @@ async function boot(userData: UserDataSetup, safeMode: boolean): Promise<void> {
       restore,
       onBack: () => services.events.emit('shell:command', { command: 'back' }),
       onVisibility: (state) => services.events.emit('window:state', state),
+      leaveUnasked: () => services.storage.eraseRequested(),
       onStateChange: (state) => {
         try {
           setAppState(services.db, WINDOW_STATE_KEY, formatWindowState(state))

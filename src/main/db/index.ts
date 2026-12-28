@@ -40,6 +40,7 @@ export function openDb(file: string): Db {
   }
 
   const statements = new Map<string, StatementSync>()
+  const newer = new Set<string>()
   let depth = 0
   let closed = false
 
@@ -100,6 +101,7 @@ export function openDb(file: string): Db {
     })
     const row = prepare('SELECT COALESCE(MAX(version), 0) AS v FROM _migrations WHERE owner = ?').get(owner)
     const current = Number(row?.['v'] ?? 0)
+    if (current > ordered.length) newer.add(owner)
     for (const m of ordered) {
       if (m.version <= current) continue
       try {
@@ -134,6 +136,7 @@ export function openDb(file: string): Db {
     all: <T>(sql: string, ...params: SqlParam[]): T[] => prepare(sql).all(...params) as T[],
     transaction,
     migrate,
+    newer: () => [...newer],
     close: () => {
       if (closed) return
       closed = true
@@ -173,10 +176,28 @@ export interface OpenedDb {
   movedAside: string | null
 }
 
+/** A damaged page inside a table or an index lets the file open and fails at some later statement. */
+function checkPages(db: Db): void {
+  let rows: Array<Record<string, unknown>>
+  try {
+    rows = db.all('PRAGMA quick_check(1)')
+  } catch (error) {
+    db.close()
+    throw error
+  }
+  const found = String(Object.values(rows[0] ?? {})[0] ?? 'ok')
+  if (found === 'ok') return
+  db.close()
+  // the code of SQLITE_CORRUPT
+  throw Object.assign(new Error(`database disk image is malformed: ${found}`), { errcode: 11 })
+}
+
 /** Moves a damaged file with its `-wal` / `-shm` to `<file>.damaged-<UTC timestamp>` and creates a new one. */
 export function openDbWithRecovery(file: string, now: () => number = Date.now): OpenedDb {
   try {
-    return { db: openDb(file), movedAside: null }
+    const db = openDb(file)
+    if (file !== ':memory:') checkPages(db)
+    return { db, movedAside: null }
   } catch (error) {
     if (file === ':memory:' || !isDamagedDatabaseError(error)) throw error
     const stamp = new Date(now()).toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z')

@@ -1,9 +1,9 @@
-import { mkdtempSync, rmSync, statSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import { AppFailure } from '@shared/common'
-import { openDb } from '@main/db'
+import { openDb, openDbWithRecovery } from '@main/db'
 import type { Db, Migration } from '@main/db/types'
 
 const dirs: string[] = []
@@ -155,9 +155,108 @@ describe('migrate', () => {
     expect(db.raw.isTransaction).toBe(false)
   })
 
+  it('names the owners a newer version of the app wrote', () => {
+    const file = tempFile()
+    const first = openDb(file)
+    first.migrate('library', [
+      { version: 1, name: 'one', sql: 'CREATE TABLE a (x INTEGER)' },
+      { version: 2, name: 'two', sql: 'CREATE TABLE b (x INTEGER)' }
+    ])
+    first.migrate('jobs', [{ version: 1, name: 'one', sql: 'CREATE TABLE j (x INTEGER)' }])
+    expect(first.newer()).toEqual([])
+    first.close()
+    const older = openDb(file)
+    older.migrate('library', [{ version: 1, name: 'one', sql: 'CREATE TABLE a (x INTEGER)' }])
+    older.migrate('jobs', [{ version: 1, name: 'one', sql: 'CREATE TABLE j (x INTEGER)' }])
+    expect(older.newer()).toEqual(['library'])
+    older.close()
+  })
+
   it('rejects version numbering with gaps', () => {
     const db = track(openDb(':memory:'))
     expect(() => db.migrate('x', [{ ...V1, version: 2 }])).toThrow(/numbered 1\.\.n/)
+  })
+})
+
+describe('openDbWithRecovery', () => {
+  const NOW = Date.parse('2026-10-04T08:09:10.123Z')
+
+  /** A table of some pages, closed. */
+  function filled(): string {
+    const file = tempFile()
+    const db = openDb(file)
+    db.exec('CREATE TABLE t (a TEXT)')
+    for (let i = 0; i < 200; i++) db.run('INSERT INTO t (a) VALUES (?)', 'x'.repeat(200))
+    db.close()
+    return file
+  }
+
+  it('opens a healthy file as it is', () => {
+    const file = filled()
+    const { db, movedAside } = openDbWithRecovery(file)
+    track(db)
+    expect(movedAside).toBeNull()
+    expect(db.get<{ n: number }>('SELECT COUNT(*) AS n FROM t')?.n).toBe(200)
+  })
+
+  it('moves a file that is no database aside, with its -wal and -shm, and starts a new one', () => {
+    const file = tempFile()
+    mkdirSync(path.dirname(file), { recursive: true })
+    writeFileSync(file, Buffer.from('this is not a sqlite database '.repeat(200)))
+    writeFileSync(`${file}-wal`, 'stale write-ahead log')
+    writeFileSync(`${file}-shm`, 'stale index')
+    const { db, movedAside } = openDbWithRecovery(file, () => NOW)
+    expect(movedAside).toBe(`${file}.damaged-20261004T080910Z`)
+    expect(readFileSync(String(movedAside), 'utf8')).toContain('not a sqlite database')
+    for (const suffix of ['-wal', '-shm']) {
+      expect(!existsSync(file + suffix) || !readFileSync(file + suffix, 'utf8').startsWith('stale')).toBe(true)
+    }
+    db.migrate('t', [V1])
+    db.run('INSERT INTO item (name) VALUES (?)', 'a')
+    db.close()
+    const again = openDbWithRecovery(file)
+    track(again.db)
+    expect(again.movedAside).toBeNull()
+    expect(again.db.all('SELECT * FROM item')).toHaveLength(1)
+  })
+
+  it('moves a file aside whose first page is damaged', () => {
+    const file = filled()
+    const bytes = readFileSync(file)
+    bytes.fill(0x55, 100, 2000)
+    writeFileSync(file, bytes)
+    const { db, movedAside } = openDbWithRecovery(file, () => NOW)
+    track(db)
+    expect(movedAside).not.toBeNull()
+    expect(db.get("SELECT name FROM sqlite_master WHERE name = 't'")).toBeUndefined()
+  })
+
+  it('moves a file aside that opens and has a damaged page inside a table', () => {
+    const file = filled()
+    const bytes = readFileSync(file)
+    expect(bytes.length).toBeGreaterThan(4096 * 6)
+    bytes.fill(0x55, 4096 * 3, 4096 * 5)
+    writeFileSync(file, bytes)
+    const { db, movedAside } = openDbWithRecovery(file, () => NOW)
+    track(db)
+    expect(movedAside).toBe(`${file}.damaged-20261004T080910Z`)
+    expect(statSync(String(movedAside)).size).toBe(bytes.length)
+    expect(db.get("SELECT name FROM sqlite_master WHERE name = 't'")).toBeUndefined()
+  })
+
+  it('leaves a file alone that cannot be opened for another reason', () => {
+    const file = tempFile()
+    // a folder in its place
+    mkdirSync(file, { recursive: true })
+    let thrown: unknown = null
+    try {
+      track(openDbWithRecovery(file, () => NOW).db)
+    } catch (error) {
+      thrown = error
+    }
+    expect(thrown).toBeInstanceOf(AppFailure)
+    expect((thrown as AppFailure).error.kind).toBe('io')
+    expect(statSync(file).isDirectory()).toBe(true)
   })
 })
 

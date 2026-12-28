@@ -54,6 +54,7 @@ export interface StorageService {
   holdScratch(target: string): Promise<() => void>
   /** Takes effect once the services have shut down. */
   requestErase(): void
+  eraseRequested(): boolean
 }
 
 export interface Services {
