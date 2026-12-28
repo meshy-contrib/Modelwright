@@ -44,6 +44,34 @@ export interface RedirectGuard {
   takeRefusal(url: string): RedirectRefusal | null
 }
 
+/** Addresses of requests that carry a key and are under way, with how many. */
+const keyed = new Map<string, number>()
+
+/**
+ * For a request that carries a key: until the returned function is called, a redirect from `url` to another host is
+ * not followed. Chromium drops `Authorization` on such a hop, but not headers like `x-api-key`.
+ */
+export function keepOnHost(url: string): () => void {
+  const key = keyOf(url)
+  keyed.set(key, (keyed.get(key) ?? 0) + 1)
+  let held = true
+  return () => {
+    if (!held) return
+    held = false
+    const left = (keyed.get(key) ?? 1) - 1
+    if (left > 0) keyed.set(key, left)
+    else keyed.delete(key)
+  }
+}
+
+function sameHost(a: string, b: string): boolean {
+  try {
+    return new URL(a).hostname.toLowerCase() === new URL(b).hostname.toLowerCase()
+  } catch {
+    return false
+  }
+}
+
 const IN_FLIGHT_MAX = 4096
 const REFUSALS_MAX = 256
 
@@ -67,14 +95,14 @@ function dropOldest<K, V>(map: Map<K, V>, max: number): void {
 
 /** A session takes one listener per `webRequest` event, so install once. */
 export function installRedirectGuard(webRequest: WebRequestLike, onRefused?: (refusal: RedirectRefusal & { fromHost: string }) => void): RedirectGuard {
-  /** request id → first address and latest hop */
-  const following = new Map<number, { first: string; previous: string }>()
+  /** request id → first address, latest hop, and whether the request carries a key */
+  const following = new Map<number, { first: string; previous: string; keyed: boolean }>()
   const refusals = new Map<string, RedirectRefusal>()
 
   webRequest.onBeforeRequest((details, callback) => {
     const known = following.get(details.id)
     if (known === undefined) {
-      following.set(details.id, { first: details.url, previous: details.url })
+      following.set(details.id, { first: details.url, previous: details.url, keyed: keyed.has(keyOf(details.url)) })
       dropOldest(following, IN_FLIGHT_MAX)
       callback({})
       return
@@ -83,6 +111,7 @@ export function installRedirectGuard(webRequest: WebRequestLike, onRefused?: (re
     let problem: string | null
     try {
       problem = redirectProblem(known.previous, details.url)
+      if (problem === null && known.keyed && !sameHost(known.first, details.url)) problem = 'it hands a request with a key on to another host'
     } catch {
       problem = 'it could not be judged'
     }

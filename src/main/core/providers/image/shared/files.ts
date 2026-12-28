@@ -133,12 +133,29 @@ function decodeBase64(payload: string): Uint8Array {
 
 export type ListedResult = { base64: string; url: null } | { base64: null; url: string }
 
+/** The answer listed a picture, so it was generated and billed. Only fetching it failed. */
+function lostDownload(thrown: unknown): unknown {
+  const error = toAppError(thrown)
+  if (error.kind !== 'network' && error.kind !== 'timeout' && error.kind !== 'expired' && error.kind !== 'not_found') return thrown
+  return new AppFailure(
+    appError(error.kind, `The image was generated, but downloading it failed (${error.message}). Generating again is billed again.`, {
+      messageZh: `图片已经生成，但下载失败（${error.messageZh ?? error.message}）。重新生成会再次计费。`,
+      messageJa: `画像は生成されましたが、ダウンロードに失敗しました（${error.messageJa ?? error.message}）。もう一度生成すると、再度課金されます。`,
+      retryable: false,
+      ...(error.provider === undefined ? {} : { provider: error.provider })
+    }),
+    { cause: thrown }
+  )
+}
+
+/** For generations answered in one request: there is no task to read the pictures from again. */
 export async function saveListedResults(items: readonly ListedResult[], outDir: string, provider: string, ctx: ImageProviderContext, onProgress?: Progress): Promise<ImageRunResult> {
   const save = (item: ListedResult, index: number): Promise<ImageRunFile> => {
     const stem = `image-${index + 1}`
-    return item.base64 !== null
-      ? saveResultBytes(decodeBase64(item.base64), outDir, stem, null, provider)
-      : saveResultUrl(item.url, outDir, stem, null, provider, ctx)
+    if (item.base64 !== null) return saveResultBytes(decodeBase64(item.base64), outDir, stem, null, provider)
+    return saveResultUrl(item.url, outDir, stem, null, provider, ctx).catch((thrown: unknown) => {
+      throw lostDownload(thrown)
+    })
   }
   const saved = await saveEachResult(items, save, provider, ctx, onProgress)
   onProgress?.({ stage: 'downloading', progress: 100 })

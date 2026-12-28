@@ -445,7 +445,9 @@ describe('image results and errors', () => {
 
     const none = scriptedFetch([json({ data: [{ url: dead }, { b64_json: cut.toString('base64') }] })])
     const error = (await failure(provider.run(runOf(generateRequest({ model: 'qwen-image-3.0-pro', count: 2 })), dir, imageContext({ fetch: none.fetch, tempDir: dir, settings: dashscope })))).error
-    expect(error.kind).toBe('expired')
+    expect(error).toMatchObject({ kind: 'expired', retryable: false })
+    expect(error.messageZh).toContain('图片已经生成，但下载失败')
+    expect(error.messageZh).toContain('重新生成会再次计费')
   })
 
   it('rejects truncated and placeholder images', async () => {
@@ -496,6 +498,17 @@ describe('image results and errors', () => {
       const error = (await failure(provider.run(runOf(generateRequest()), dir, imageContext({ fetch, tempDir: dir })))).error
       expect(error).toMatchObject({ kind: 'submit_indeterminate', retryable: false })
       expect(error.message).not.toContain('try again')
+    }
+  })
+
+  it('reports an unknown outcome when a gateway answers in place of the service', async () => {
+    for (const status of [408, 502, 504, 524]) {
+      const { fetch, calls } = scriptedFetch([new Response('<html>Gateway Time-out</html>', { status })])
+      const error = (await failure(provider.run(runOf(generateRequest()), dir, imageContext({ fetch, tempDir: dir })))).error
+      expect(error, `HTTP ${status}`).toMatchObject({ kind: 'submit_indeterminate', retryable: false, provider: { httpStatus: status } })
+      expect(error.messageZh).toContain(`HTTP ${status}`)
+      expect(error.messageZh).toContain('可能已计费')
+      expect(calls).toHaveLength(1)
     }
   })
 

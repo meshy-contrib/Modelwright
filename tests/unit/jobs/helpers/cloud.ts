@@ -128,6 +128,10 @@ export class FakeCloud {
   cancelGate: Deferred<void> | null = null
   pollGate: Deferred<void> | null = null
   validateWith: ((request: CloudRequest) => ParamValidation<CloudRequest> | null) | null = null
+  /** The provider has `keepStage`, like Meshy's preview. */
+  keepStageEnabled = false
+  /** First stages made the result, with the refusal of the next one. */
+  kept = new Map<string, JsonObject>()
 
   creationLog: SubmitRecord[] = []
   /** Snapshots given by `poll` and `pollMany`. */
@@ -148,12 +152,15 @@ export class FakeCloud {
     if (elapsed < b.durationMs) {
       return { status: 'running', needsAdvance: false, progress: Math.floor(((elapsed - b.queueMs) / Math.max(1, b.durationMs - b.queueMs)) * 100) }
     }
-    if (task.stage < b.stages) return { status: 'running', needsAdvance: true, progress: 50 }
+    if (task.stage < b.stages) {
+      if (this.kept.has(task.id)) return { status: 'succeeded', needsAdvance: false, progress: 100 }
+      return { status: 'running', needsAdvance: true, progress: 50 }
+    }
     return { status: b.result, needsAdvance: false, progress: 100 }
   }
 
   private handleOf(task: FakeTask): TaskHandle {
-    return { provider: this.id, op: task.request.op, taskId: task.id, region: null, expiresAt: null, data: {} }
+    return { provider: this.id, op: task.request.op, taskId: task.id, region: null, expiresAt: null, data: this.kept.has(task.id) ? { kept: true } : {} }
   }
 
   private create(kind: 'submit' | 'advance', request: ResolvedCloudRequest, ctx: ProviderContext, stage: number): TaskHandle {
@@ -194,6 +201,7 @@ export class FakeCloud {
     if (task === undefined) return base
     const state = this.stateOf(task, now)
     const format = this.primaryFormat(task.request)
+    const refusal = this.kept.get(task.id)
     return {
       ...base,
       handle: this.handleOf(task),
@@ -209,7 +217,10 @@ export class FakeCloud {
           ? [{ role: 'model', primary: true, url: `https://cdn.example.test/${task.id}/model.${format}?sig=secret`, format, label: null }]
           : [],
       error: state.status === 'failed' ? task.behaviour.error : null,
-      info: (now - task.createdAt >= task.behaviour.durationMs ? task.behaviour.info : undefined) ?? {}
+      info: {
+        ...(now - task.createdAt >= task.behaviour.durationMs ? task.behaviour.info : undefined),
+        ...(refusal === undefined ? {} : { stageKept: { taskId: task.id, textured: false, pbr: false, reason: refusal } })
+      }
     }
   }
 
@@ -349,6 +360,12 @@ export class FakeCloud {
       },
 
       earlierStage: (handle) => cloud.earlier.get(handle.taskId) ?? null,
+
+      keepStage(handle, reason) {
+        if (!cloud.keepStageEnabled) return null
+        cloud.kept.set(handle.taskId, JSON.parse(JSON.stringify(reason)) as JsonObject)
+        return { ...handle, data: { ...handle.data, kept: true } }
+      },
 
       creditsAhead(handle, request) {
         const task = cloud.tasks.get(handle.taskId)

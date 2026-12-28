@@ -172,11 +172,11 @@ export function zipBytes(files: Record<string, Uint8Array>): Uint8Array {
   return zipSync(files)
 }
 
-export function localFile(name: string, bytes: Uint8Array, mime: string): LocalInputFile {
+export function localFile(name: string, bytes: Uint8Array, mime: string, purpose: LocalInputFile['purpose'] = 'image'): LocalInputFile {
   const dir = tempDir('m3d-prov-in-')
   const file = path.join(dir, name)
   writeFileSync(file, bytes)
-  return { path: file, mime, bytes: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex'), purpose: 'image' }
+  return { path: file, mime, bytes: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex'), purpose }
 }
 
 export function tokenRef(): ProviderInputRef {

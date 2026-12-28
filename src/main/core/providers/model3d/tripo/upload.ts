@@ -1,5 +1,5 @@
 // Uploads local files for Tripo: multipart `POST /files` up to 60 MB, presign + PUT above, tokens cached by hash.
-// A token can expire early (error 2019 at submit); the next submit then uploads the file again.
+// A token can expire early (error 2019 when a task is created); the next attempt uploads the file again.
 
 import { openAsBlob } from 'node:fs'
 import { stat } from 'node:fs/promises'

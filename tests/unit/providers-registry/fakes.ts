@@ -147,7 +147,7 @@ export function makeHarness(options: HarnessOptions = {}): Harness {
   const deps: ProviderRegistryDeps = {
     settings,
     secrets,
-    net: { fetch, fetchOnce, download: fakeDownloader(fetch), resolveProxy: async () => 'DIRECT' },
+    net: { fetch, fetchOnce, keepOnHost: () => () => {}, download: fakeDownloader(fetch), resolveProxy: async () => 'DIRECT' },
     db,
     log: logger,
     clock,

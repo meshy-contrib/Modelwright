@@ -19,6 +19,7 @@ export interface RecordedRequest {
   query: URLSearchParams
   headers: Record<string, string>
   json: Record<string, unknown> | null
+  form: FormData | null
   signal: AbortSignal | null
 }
 
@@ -42,7 +43,7 @@ export interface FakeTask {
 }
 
 /** `created` = the task is created all the same, the ambiguous 5xx case. */
-export type CreateBehaviour = { status: number; created?: boolean }
+export type CreateBehaviour = { status: number; code?: number; message?: string; created?: boolean }
 
 const TYPE_BY_PATH: Record<string, string> = {
   '/generation/text-to-model': 'text_to_model',
@@ -75,6 +76,8 @@ export class FakeTripo {
   unreachable: Partial<Record<FakeRegion, unknown>> = {}
   balance = { balance: 1234.5, frozen: 20 }
   tasks = new Map<string, FakeTask>()
+  /** Tokens of `POST /files`, in order. */
+  uploads: Array<{ token: string; bytes: number }> = []
   requests: RecordedRequest[] = []
   listShape: 'map' | 'array' | 'bare' = 'map'
   /** Next creation POSTs in order, empty = ok. */
@@ -160,6 +163,7 @@ export class FakeTripo {
       query: u.searchParams,
       headers,
       json: parsed,
+      form: init.body instanceof FormData ? init.body : null,
       signal: init.signal ?? null
     }
     this.requests.push(request)
@@ -187,6 +191,13 @@ export class FakeTripo {
       const offset = Number(req.query.get('offset') ?? 0)
       return ok(this.usage.slice(offset, offset + limit))
     }
+    if (req.method === 'POST' && req.path === '/files') {
+      const file = req.form?.get('file')
+      if (!(file instanceof Blob)) return fail(400, 1003, 'multipart field "file" missing')
+      const token = `file_${randomUUID()}`
+      this.uploads.push({ token, bytes: file.size })
+      return ok({ file_token: token })
+    }
     if (req.method === 'POST' && req.path === '/tasks/list') return this.list(req, region)
     if (req.method === 'GET' && req.path.startsWith('/tasks/')) {
       const task = this.tasks.get(decodeURIComponent(req.path.slice('/tasks/'.length)))
@@ -202,7 +213,7 @@ export class FakeTripo {
     const make = (): FakeTask => this.addTask({ type: TYPE_BY_PATH[req.path] as string, region, input: req.json ?? {} })
     if (behaviour) {
       if (behaviour.created) make()
-      return fail(behaviour.status, 1000, 'fake failure')
+      return fail(behaviour.status, behaviour.code ?? 1000, behaviour.message ?? 'fake failure')
     }
     const task = make()
     return ok({ task_id: task.task_id, type: task.type, status: 'queued' })

@@ -13,7 +13,7 @@ import { createFetchOnce } from './once'
 import type { OnceChannel } from './once'
 import { proxyCredentials, toProxyConfig } from './proxy'
 import type { ProxyConfigLike } from './proxy'
-import { installRedirectGuard } from './redirects'
+import { installRedirectGuard, keepOnHost } from './redirects'
 import type { RedirectRefusal } from './redirects'
 import { createRequestFetch } from './requestFetch'
 import type { ProxyCredentials } from './requestFetch'
@@ -159,6 +159,7 @@ export function createNet(deps: NetDeps): Net {
   return {
     fetch,
     fetchOnce,
+    keepOnHost,
 
     async download(options: DownloadOptions) {
       assertHttpUrl(options.url)

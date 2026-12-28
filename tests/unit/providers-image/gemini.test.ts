@@ -153,6 +153,13 @@ describe('gemini image errors', () => {
     }
   })
 
+  it('reports a gateway timeout as possibly billed', async () => {
+    const { fetch, calls } = scriptedFetch([new Response('upstream request timeout', { status: 504 })])
+    const error = (await failure(provider.run(runOf(generateRequest({ ...base })), dir, imageContext({ fetch, tempDir: dir })))).error
+    expect(error).toMatchObject({ kind: 'submit_indeterminate', retryable: false, provider: { httpStatus: 504 } })
+    expect(calls).toHaveLength(1)
+  })
+
   it('redacts an echoed key from the error', async () => {
     const { fetch } = scriptedFetch([
       json({ error: { code: 400, message: 'API key not valid: gm-secret-key-123. Please pass a valid API key.', status: 'INVALID_ARGUMENT', details: [{ reason: 'API_KEY_INVALID' }] } }, 400)

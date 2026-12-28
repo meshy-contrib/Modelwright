@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { hostKind, isLoopbackHost } from '@shared/hosts'
-import { installRedirectGuard, redirectProblem } from '@main/net/redirects'
+import { installRedirectGuard, keepOnHost, redirectProblem } from '@main/net/redirects'
 import type { WebRequestLike } from '@main/net/redirects'
 
 describe('redirectProblem', () => {
@@ -181,6 +181,36 @@ describe('installRedirectGuard', () => {
     expect(chromium.hop(1, 'https://127.0.0.1:8443/x')).toEqual({ cancel: true })
     expect(guard.takeRefusal('http://127.0.0.1:8000/y')).toBeNull()
     expect(guard.takeRefusal('https://a.example.com/x')).not.toBeNull()
+  })
+
+  it('keeps a request with a key on its host', () => {
+    const chromium = recorder()
+    const guard = installRedirectGuard(chromium.webRequest)
+    const release = keepOnHost('https://api.example.com/v1/messages')
+    expect(chromium.hop(1, 'https://api.example.com/v1/messages')).toEqual({})
+    expect(chromium.hop(1, 'https://API.example.com/v2/messages')).toEqual({})
+    expect(chromium.hop(1, 'https://elsewhere.example.net/v1/messages')).toEqual({ cancel: true })
+    expect(guard.takeRefusal('https://api.example.com/v1/messages')).toEqual({ toHost: 'elsewhere.example.net', problem: 'it hands a request with a key on to another host' })
+    // a download from the same service goes where it is sent
+    expect(chromium.hop(2, 'https://api.example.com/files/1')).toEqual({})
+    expect(chromium.hop(2, 'https://cdn.example.com/files/1')).toEqual({})
+    release()
+    release()
+    expect(chromium.hop(3, 'https://api.example.com/v1/messages')).toEqual({})
+    expect(chromium.hop(3, 'https://elsewhere.example.net/v1/messages')).toEqual({})
+  })
+
+  it('counts two requests with a key to one address', () => {
+    const chromium = recorder()
+    installRedirectGuard(chromium.webRequest)
+    const first = keepOnHost('https://api.example.com/v1/tasks')
+    const second = keepOnHost('https://api.example.com/v1/tasks')
+    first()
+    expect(chromium.hop(1, 'https://api.example.com/v1/tasks')).toEqual({})
+    expect(chromium.hop(1, 'https://elsewhere.example.net/v1/tasks')).toEqual({ cancel: true })
+    second()
+    expect(chromium.hop(2, 'https://api.example.com/v1/tasks')).toEqual({})
+    expect(chromium.hop(2, 'https://elsewhere.example.net/v1/tasks')).toEqual({})
   })
 
   it('cancels a refused hop when reporting throws', () => {

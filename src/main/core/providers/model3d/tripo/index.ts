@@ -229,8 +229,9 @@ export function createTripoProvider(options: TripoProviderOptions = {}): Model3d
       if (request.model !== null && request.model !== model) {
         ctx.log.info('tripo rig model follows the rig type', { requested: request.model, model, rigType: type })
       }
-      const wire = buildRigRequest(request, type, model)
-      const taskId = await createTask(ctx, ep, wire, request)
+      const ready = (await replaceDeadTokens(request, ctx, ep, (file) => prepareTripoInput(file, ctx, ep, uploadGate, presignThresholdBytes))) as typeof request
+      const wire = buildRigRequest(ready, type, model)
+      const taskId = await createTask(ctx, ep, wire, ready)
       ctx.log.info('tripo rig task created', { taskId, checkTaskId: handle.taskId, rigType: type, region: ep.region })
       return newHandle('rig', taskId, ep.region, {
         taskType: wire.taskType,

@@ -313,7 +313,8 @@ export function createCloudRunner(deps: RunnerDeps): StepRunner {
   const keepFinishedStage = (ctx: StepContext, adapter: Model3dProvider, handle: TaskHandle, thrown: unknown): boolean => {
     if (isAbort(thrown) || !(thrown instanceof AppFailure)) return false
     const error = thrown.error
-    if (error.retryable || error.kind === 'cancelled' || error.kind === 'submit_indeterminate' || error.kind === 'insufficient_credits') return false
+    // a rejected key or an empty balance is the user's to fix, and the next stage can follow
+    if (error.retryable || error.kind === 'cancelled' || error.kind === 'submit_indeterminate' || error.kind === 'insufficient_credits' || error.kind === 'auth') return false
     const kept = adapter.keepStage?.(handle, error) ?? null
     if (kept === null) return false
     ctx.report.update({ handle: kept, stage: null })

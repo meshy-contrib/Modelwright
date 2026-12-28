@@ -42,7 +42,7 @@ import type { Model3dProvider, ProviderCache, ProviderContext } from './model3d/
 export interface ProviderRegistryDeps {
   settings: Pick<SettingsStore, 'get'>
   secrets: Pick<SecretStore, 'get' | 'status' | 'setMeta' | 'onChanged'>
-  net: Pick<Net, 'fetch' | 'fetchOnce' | 'download' | 'resolveProxy'>
+  net: Pick<Net, 'fetch' | 'fetchOnce' | 'keepOnHost' | 'download' | 'resolveProxy'>
   db: Db
   log: Logger
   clock: Clock
@@ -205,7 +205,7 @@ export function createProviderRegistry(deps: ProviderRegistryDeps): ProviderRegi
     )
   }
 
-  /** Checks the address before a request with a key leaves: https, or the service's own local origin. */
+  /** Checks the address before a request with a key leaves: https, or the service's own local origin. The key stays on that host. */
   const keyed =
     (send: FetchLike, scope: Scope): FetchLike =>
     async (input, init) => {
@@ -213,7 +213,12 @@ export function createProviderRegistry(deps: ProviderRegistryDeps): ProviderRegi
       let problem = endpointProblem(url, deps.settings.get().network.plainHttpHosts, scope())
       if (problem === null && /^http:/i.test(url) && !(await goesDirect(url))) problem = 'plain_via_proxy'
       if (problem !== null) throw refusedFailure(problem, url)
-      return send(input, init)
+      const release = deps.net.keepOnHost(url)
+      try {
+        return await send(input, init)
+      } finally {
+        release()
+      }
     }
   const downloadFor =
     (scope: Scope): Net['download'] =>

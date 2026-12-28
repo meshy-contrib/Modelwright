@@ -51,6 +51,8 @@ export interface Net {
   readonly fetch: FetchLike
   /** For billed requests: a fresh connection, which Chromium does not replay. Offline = `details.sent: false`. */
   readonly fetchOnce: FetchLike
+  /** For a request that carries a key: until the returned function is called, a redirect from `url` to another host is not followed. */
+  keepOnHost(url: string): () => void
   /** Throws `AppFailure` (`network`, `timeout`, `expired` for a dead signed URL, `io`, `cancelled`). */
   download(options: DownloadOptions): Promise<DownloadResult>
   applyProxy(proxy: ProxySettings, password: string | null, directHosts?: readonly string[]): Promise<void>
