@@ -19,9 +19,9 @@ export const MESHY_BASE_URL = 'https://api.meshy.ai/openapi'
 /** One queue per account: Pro 10, Studio 20, Premium 30, Ultra 100 tasks. */
 export const MESHY_POOL = 'meshy.queue'
 
-/** `prompt`, `texture_prompt` and `text_style_prompt` */
+/** `prompt` and `texture_prompt` */
 export const MESHY_PROMPT_MAX = 800
-/** `target_polycount` of /v1/remesh, and of standard models with `should_remesh: true` */
+/** `target_polycount` of /v2/remesh, and of standard models with `should_remesh: true` */
 export const FACES_REMESH: IntRange = { min: 100, max: 300_000 }
 /** `target_polycount` of meshy-t2, default 4 000 */
 export const FACES_SMART: IntRange = { min: 100, max: 15_000 }
@@ -45,7 +45,7 @@ const UPLOAD_MODEL_FORMATS: ModelFileFormat[] = ['glb', 'gltf', 'obj', 'fbx', 's
 export interface MeshyModelFacts {
   id: string
   label: LocalizedText
-  /** `model_type: "smart-topology"` (meshy-t2, meshy-t2.5): triangles only, no multi-image */
+  /** Smart Topology (meshy-t2, meshy-t2.5): triangles only, no multi-image */
   smartTopology: boolean
   smartFaces: IntRange | null
   /** `geometry_resolution` 2k / 4k (meshy-7.5, meshy-7.1) */
@@ -159,9 +159,8 @@ export function meshyModel(id: string): MeshyModelFacts | undefined {
   return MESHY_MODELS.find((m) => m.id === id)
 }
 
-/** `ai_model` of /v1/retexture, where `latest` means Meshy 7 */
-export const RETEXTURE_MODELS = ['meshy-7', 'meshy-6', 'meshy-6-lite'] as const
-/** multi-view retexturing "Requires an explicit ai_model: meshy-7" */
+/** Retexture request models, including values accepted in saved requests. */
+export const RETEXTURE_MODELS = ['meshy-7', 'meshy-6-lite', 'meshy-6', 'latest'] as const
 export const RETEXTURE_MULTIVIEW_MODEL = 'meshy-7'
 
 // credit table (docs.meshy.ai/api/pricing)
@@ -348,17 +347,17 @@ export const NORMALISED_WIRE_KEYS: Record<string, readonly string[]> = {
   ],
   image_to_3d: [
     'image_url', 'input_task_id', 'ai_model', 'model_type', 'topology', 'target_polycount', 'should_remesh',
-    'should_texture', 'enable_pbr', 'texture_resolution', 'hd_texture', 'ultra_mode', 'pose_mode', 'is_a_t_pose',
+    'should_texture', 'texture_model', 'enable_pbr', 'texture_resolution', 'hd_texture', 'ultra_mode', 'pose_mode', 'is_a_t_pose',
     'image_enhancement', 'remove_lighting', 'auto_size', 'target_formats'
   ],
   multiview_to_3d: [
-    'image_urls', 'input_task_id', 'ai_model', 'topology', 'target_polycount', 'should_remesh', 'should_texture',
+    'image_urls', 'input_task_id', 'ai_model', 'model_type', 'topology', 'target_polycount', 'should_remesh', 'should_texture', 'texture_model',
     'enable_pbr', 'texture_resolution', 'hd_texture', 'ultra_mode', 'pose_mode', 'is_a_t_pose', 'image_enhancement',
     'remove_lighting', 'auto_size', 'target_formats'
   ],
   texture: [
-    'input_task_id', 'model_url', 'text_style_prompt', 'image_style_url', 'multiview_image_urls', 'ai_model',
-    'enable_pbr', 'texture_resolution', 'hd_texture'
+    'input_task_id', 'model_url', 'text_style_prompt', 'image_style_url', 'texture_prompt', 'texture_image_url',
+    'multiview_image_urls', 'ai_model', 'texture_model', 'uv_mode', 'enable_pbr', 'texture_resolution', 'hd_texture'
   ],
   remesh: ['input_task_id', 'model_url', 'topology', 'target_polycount', 'target_formats', 'convert_format_only'],
   convert: ['input_task_id', 'model_url', 'target_formats', 'topology', 'target_polycount', 'convert_format_only'],
@@ -398,7 +397,6 @@ export const MESHY_CATALOG: Model3dProviderCatalog = {
             ja: 'マルチビューのテクスチャ生成に必要なモデルです。アカウントによってはまだ使えません。'
           }
         },
-        { id: 'meshy-6', label: { zh: 'Meshy 6', en: 'Meshy 6', ja: 'Meshy 6' }, default: false, note: null },
         {
           id: 'meshy-6-lite',
           label: { zh: 'Meshy 6 Lite', en: 'Meshy 6 Lite', ja: 'Meshy 6 Lite' },
@@ -407,7 +405,6 @@ export const MESHY_CATALOG: Model3dProviderCatalog = {
         }
       ],
       promptModes: ['text', 'image', 'multiview'],
-      // "if both text_style_prompt and image_style_url are provided, image_style_url takes priority"
       styleImage: false,
       promptMaxChars: MESHY_PROMPT_MAX,
       qualities: ['standard', 'detailed', 'extreme'],
@@ -446,8 +443,8 @@ export const MESHY_CATALOG: Model3dProviderCatalog = {
       maxPerTask: ANIMATIONS_MAX,
       outFormats: ['glb', 'fbx'],
       inPlace: false,
-      // Two billed stages: POST /v1/text-to-motion (`prime`: FBX clip, 10 credits, kept 3 days), then
-      // POST /v1/animations with `motion_task_id` (3 credits).
+      // Two billed stages: POST /v2/text-to-motion (`prime`: FBX clip, 10 credits, kept 3 days), then
+      // POST /v2/animations with `motion_task_id` (3 credits).
       textMotion: {
         promptMaxChars: TEXT_MOTION_PROMPT_MAX,
         duration: { ...TEXT_MOTION_DURATION },
@@ -459,7 +456,7 @@ export const MESHY_CATALOG: Model3dProviderCatalog = {
       }
     },
     convert: {
-      // With `quad` / `targetFaces` the conversion runs on /v1/remesh, which takes fewer task kinds (rules.ts).
+      // With `quad` / `targetFaces` the conversion runs on /v2/remesh, which takes fewer task kinds (rules.ts).
       source: meshSource([...GENERATION_SOURCE_OPS, 'texture', 'remesh'], [...UPLOAD_MODEL_FORMATS]),
       formats: [...CONVERT_FORMATS],
       riggedFormats: [],

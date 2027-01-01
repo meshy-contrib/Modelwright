@@ -6,7 +6,6 @@ import type { JsonObject, LocalizedText } from '@shared/common'
 import type { ViewSlot } from '@shared/domain/image'
 import type {
   CloudOp,
-  GenerateOp,
   GenerationParams,
   ProviderInputRef,
   ResolvedCloudRequest,
@@ -20,21 +19,33 @@ import { mapStrings, urlWithoutQuery } from '../shared/files'
 import { assertImageBytes, imageMime, trustedLocalPath } from '../shared/localInput'
 import { INLINE_IMAGE_MAX_BYTES, INLINE_MODEL_MAX_BYTES, MESHY_CATALOG, MESHY_ID, TEXT_MOTION_DURATION, meshyModel } from './catalog'
 
-/** URL prefix; a task is visible only under the family that created it. */
+/** Task creation families. */
 export type MeshyFamily = 'text-to-3d' | 'image-to-3d' | 'multi-image-to-3d' | 'retexture' | 'remesh' | 'convert' | 'rigging' | 'animations' | 'text-to-motion'
 
 export const MESHY_FAMILIES = ['text-to-3d', 'image-to-3d', 'multi-image-to-3d', 'retexture', 'remesh', 'convert', 'rigging', 'animations', 'text-to-motion'] as const satisfies readonly MeshyFamily[]
 
 export const FAMILY_PATH: Record<MeshyFamily, string> = {
   'text-to-3d': '/v2/text-to-3d',
-  'image-to-3d': '/v1/image-to-3d',
-  'multi-image-to-3d': '/v1/multi-image-to-3d',
-  retexture: '/v1/retexture',
-  remesh: '/v1/remesh',
-  convert: '/v1/convert',
-  rigging: '/v1/rigging',
-  animations: '/v1/animations',
-  'text-to-motion': '/v1/text-to-motion'
+  'image-to-3d': '/v2/image-to-3d',
+  'multi-image-to-3d': '/v2/multi-image-to-3d',
+  retexture: '/v2/retexture',
+  remesh: '/v2/remesh',
+  convert: '/v2/convert',
+  rigging: '/v2/rigging',
+  animations: '/v2/animations',
+  'text-to-motion': '/v2/text-to-motion'
+}
+
+export const FAMILY_TASK_TYPE: Record<MeshyFamily, string> = {
+  'text-to-3d': 'text-to-3d',
+  'image-to-3d': 'image-to-3d',
+  'multi-image-to-3d': 'multi-image-to-3d',
+  retexture: 'retexture',
+  remesh: 'remesh',
+  convert: 'convert',
+  rigging: 'rig',
+  animations: 'animate',
+  'text-to-motion': 'text-to-motion'
 }
 
 export interface PlanFacts {
@@ -166,10 +177,9 @@ function targetFormats(params: GenerationParams): string[] {
   return Array.from(new Set(['glb', ...(usesQuads(params) ? ['fbx'] : []), ...params.alsoFormats]))
 }
 
-function geometryOptions(params: GenerationParams, op: GenerateOp): JsonObject {
+function geometryOptions(params: GenerationParams): JsonObject {
   const smart = meshyModel(params.model)?.smartTopology === true
   const body: JsonObject = { ai_model: params.model }
-  if (op !== 'multiview_to_3d') body.model_type = smart ? 'smart-topology' : 'standard'
   if (smart) {
     // Smart Topology generates at this count and ignores should_remesh / topology
     if (params.targetFaces !== null) body.target_polycount = params.targetFaces
@@ -187,16 +197,21 @@ function geometryOptions(params: GenerationParams, op: GenerateOp): JsonObject {
   return body
 }
 
-function textureOptions(params: GenerationParams): JsonObject {
+function textureOptions(params: GenerationParams, op: 'image_to_3d' | 'multiview_to_3d'): JsonObject {
   if (!params.texture) return { should_texture: false }
-  return { should_texture: true, enable_pbr: params.pbr, texture_resolution: textureResolution(params.textureQuality) }
+  return {
+    should_texture: true,
+    texture_model: op === 'image_to_3d' && params.model === 'meshy-6-lite' ? 'meshy-6-lite' : 'meshy-7',
+    enable_pbr: params.pbr,
+    texture_resolution: textureResolution(params.textureQuality)
+  }
 }
 
 export function convertNeedsRemesh(request: { quad: boolean; targetFaces: number | null }): boolean {
   return request.quad || request.targetFaces !== null
 }
 
-/** /v1/convert takes any completed task, /v1/remesh only text-to-3D, image-to-3D and retexture. */
+/** Convert takes any completed task; remesh accepts fewer task kinds. */
 export function remeshAcceptsTaskOf(op: CloudOp | null): boolean {
   return op !== null && (MESHY_CATALOG.opCaps.remesh?.source.taskOps ?? []).includes(op)
 }
@@ -238,7 +253,7 @@ export async function planSubmit(request: ResolvedCloudRequest, localInputRoots:
     case 'text_to_3d': {
       const p = request.params
       const refinePlanned = planFacts(request).refinePlanned
-      const body: JsonObject = { mode: 'preview', prompt: request.prompt, ...geometryOptions(p, 'text_to_3d') }
+      const body: JsonObject = { mode: 'preview', prompt: request.prompt, ...geometryOptions(p) }
       if (p.seed !== null) body.seed = p.seed
       body.target_formats = refinePlanned ? ['glb'] : targetFormats(p)
       withExtras(body, p.extra, (key) => !REFINE_ONLY_KEYS.has(key))
@@ -246,7 +261,7 @@ export async function planSubmit(request: ResolvedCloudRequest, localInputRoots:
     }
     case 'image_to_3d': {
       const p = request.params
-      const body: JsonObject = { image_url: await inliner.image(request.image), ...geometryOptions(p, 'image_to_3d'), ...textureOptions(p) }
+      const body: JsonObject = { image_url: await inliner.image(request.image), ...geometryOptions(p), ...textureOptions(p, request.op) }
       if (p.enhanceInput !== null) body.image_enhancement = p.enhanceInput
       if (p.delight !== null && p.texture) body.remove_lighting = p.delight
       body.target_formats = targetFormats(p)
@@ -255,7 +270,7 @@ export async function planSubmit(request: ResolvedCloudRequest, localInputRoots:
     }
     case 'multiview_to_3d': {
       const p = request.params
-      const body: JsonObject = { image_urls: await orderedViews(request.views, inliner), ...geometryOptions(p, 'multiview_to_3d'), ...textureOptions(p) }
+      const body: JsonObject = { image_urls: await orderedViews(request.views, inliner), ...geometryOptions(p), ...textureOptions(p, request.op) }
       if (p.enhanceInput !== null) body.image_enhancement = p.enhanceInput
       if (p.delight !== null && p.texture) body.remove_lighting = p.delight
       body.target_formats = targetFormats(p)
@@ -265,16 +280,16 @@ export async function planSubmit(request: ResolvedCloudRequest, localInputRoots:
     case 'texture': {
       const body: JsonObject = { ...(await inliner.model(request.source)) }
       const prompt = request.prompt
-      if (prompt.kind === 'text') body.text_style_prompt = prompt.text
-      else if (prompt.kind === 'image') body.image_style_url = await inliner.image(prompt.image)
+      if (prompt.kind === 'text') body.texture_prompt = prompt.text
+      else if (prompt.kind === 'image') body.texture_image_url = await inliner.image(prompt.image)
       else if (prompt.kind === 'multiview') body.multiview_image_urls = await orderedViews(prompt.views, inliner)
       else throw unplannable('texture from the original reference')
-      // null = `latest`, the default at Meshy
-      if (request.model !== null) body.ai_model = request.model
+      body.texture_model = request.model === null || request.model === 'meshy-6' || request.model === 'latest' ? 'meshy-7' : request.model
       body.enable_pbr = request.pbr
       body.texture_resolution = textureResolution(request.textureQuality)
       body.target_formats = ['glb']
-      withExtras(body, request.extra)
+      if (typeof request.extra.enable_original_uv === 'boolean') body.uv_mode = request.extra.enable_original_uv ? 'preserve' : 'regenerate'
+      withExtras(body, request.extra, (key) => key !== 'enable_original_uv')
       return finish(inliner, request, body)
     }
     case 'remesh': {

@@ -1,10 +1,13 @@
+import { z } from 'zod'
 import type { OutputRole, ProviderOutput } from '@shared/domain/provider'
-import type { MeshyHandleData, MeshyTask } from './schema'
 import { urlExtension } from '../../../../net/download'
 import { httpUrl } from '../shared/files'
+import { modelOutputFields } from './schema'
+import type { MeshyHandleData, MeshyTask } from './schema'
 
 const MODEL_FALLBACK = ['glb', 'fbx', 'obj', 'usdz', 'stl', '3mf', 'blend', 'gltf'] as const
 const TEXTURE_CHANNELS = ['base_color', 'metallic', 'roughness', 'normal', 'emission', 'metallic_roughness'] as const
+const modelOutputSchema = z.object(modelOutputFields)
 
 function output(role: OutputRole, primary: boolean, href: string, label: string | null): ProviderOutput {
   return { role, primary, url: href, format: urlExtension(href), label }
@@ -18,7 +21,8 @@ export interface TaskOutputs {
 
 function modelOutputs(task: MeshyTask, data: MeshyHandleData): TaskOutputs {
   const outputs: ProviderOutput[] = []
-  const models = task.model_urls ?? {}
+  const fields = task.output == null ? task : modelOutputSchema.parse(task.output)
+  const models = fields.model_urls ?? {}
   const present = Object.keys(models).filter((key) => httpUrl(models[key]) !== null)
 
   const wanted = data.primaryFormat
@@ -37,18 +41,18 @@ function modelOutputs(task: MeshyTask, data: MeshyHandleData): TaskOutputs {
     else outputs.push(output('model_alt', false, href, key))
   }
 
-  ;(task.texture_urls ?? []).forEach((set, index) => {
+  ;(fields.texture_urls ?? []).forEach((set, index) => {
     for (const channel of TEXTURE_CHANNELS) {
       const href = httpUrl(set[channel])
       if (href !== null) outputs.push(output('texture', false, href, index === 0 ? channel : `${channel}_${index}`))
     }
   })
 
-  const thumbnail = httpUrl(task.thumbnail_url)
+  const thumbnail = httpUrl(fields.thumbnail_url)
   if (thumbnail !== null) outputs.push(output('thumbnail', false, thumbnail, null))
-  const alpha = httpUrl(task.alpha_thumbnail_url)
+  const alpha = httpUrl(fields.alpha_thumbnail_url)
   if (alpha !== null) outputs.push(output('thumbnail', false, alpha, 'alpha'))
-  for (const [view, value] of Object.entries(task.thumbnail_urls ?? {})) {
+  for (const [view, value] of Object.entries(fields.thumbnail_urls ?? {})) {
     const href = httpUrl(value)
     // `thumbnail_url` is the same picture as `thumbnail_urls.front`
     if (href !== null && view !== 'front') outputs.push(output('preview', false, href, view))
@@ -57,7 +61,7 @@ function modelOutputs(task: MeshyTask, data: MeshyHandleData): TaskOutputs {
 }
 
 function rigOutputs(task: MeshyTask, data: MeshyHandleData): TaskOutputs {
-  const result = task.result ?? {}
+  const result = task.output ?? task.result ?? {}
   const files: Record<string, string | null> = {
     glb: httpUrl(result.rigged_character_glb_url),
     fbx: httpUrl(result.rigged_character_fbx_url)
@@ -84,7 +88,7 @@ function rigOutputs(task: MeshyTask, data: MeshyHandleData): TaskOutputs {
 
 /** One merged file per format, one clip per action. */
 function animationOutputs(task: MeshyTask, data: MeshyHandleData): TaskOutputs {
-  const result = task.result ?? {}
+  const result = task.output ?? task.result ?? {}
   const files: Record<string, string | null> = {
     glb: httpUrl(result.animation_glb_url),
     fbx: httpUrl(result.animation_fbx_url)

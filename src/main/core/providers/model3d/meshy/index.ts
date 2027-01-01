@@ -47,12 +47,12 @@ import {
 import { estimateMeshyCost } from './cost'
 import { outputsOf } from './outputs'
 import { MESHY_CONNECTED_RIG_TYPES, rememberListing } from './library'
-import { judgeReconcile, reconcileHorizon, serverTimeOf } from './reconcile'
+import { judgeReconcile, reconcileHorizon, serverTimeOf, taskInput } from './reconcile'
 import type { ReconcileEcho } from './reconcile'
 import { validateMeshy } from './rules'
 import { animationItemSchema, balanceSchema, createResponseSchema, errorBodySchema, handleDataSchema, taskListSchema, taskSchema } from './schema'
 import type { MeshyHandleData, MeshyTask } from './schema'
-import { FAMILY_PATH, planApplyMotion, planFacts, planRefine, planSubmit } from './wire'
+import { FAMILY_PATH, FAMILY_TASK_TYPE, planApplyMotion, planFacts, planRefine, planSubmit } from './wire'
 import type { PlanFacts, WirePlan } from './wire'
 
 /** Meshy deletes text-to-3D results after 3 days (Enterprise accounts keep them). */
@@ -97,7 +97,8 @@ function httpFailure(reply: HttpReply, nowMs: number): AppFailure {
   const status = reply.status
   const parsed = errorBodySchema.safeParse(reply.json)
   const message = (parsed.success ? parsed.data.message : null) ?? excerpt(reply.text)
-  const facts = { httpStatus: status, providerMessage: message, code: null }
+  const code = (parsed.success ? parsed.data.code : null) ?? null
+  const facts = { httpStatus: status, providerMessage: message, code }
   const detail = message === null ? '' : ` (${message})`
 
   if (status === 401) {
@@ -121,12 +122,12 @@ function httpFailure(reply: HttpReply, nowMs: number): AppFailure {
     return fail(MESHY_ID, 'not_found', `Meshy could not find the task${detail}. It may have expired or belong to another account.`, { ...facts, messageZh: 'Meshy 找不到该任务（可能已过期或属于另一个账号）。', messageJa: 'Meshy でこのタスクが見つかりません（期限切れか、別のアカウントのタスクの可能性があります）。' })
   }
   if (status === 429) {
-    // queue limits are named in the message and carry no Retry-After
-    if (message !== null && /NoMorePendingTasks|NoMoreConcurrentTasks/i.test(message)) {
-      const code = /NoMoreConcurrentTasks/i.test(message) ? 'NoMoreConcurrentTasks' : 'NoMorePendingTasks'
+    const legacyCode = message?.match(/NoMorePendingTasks|NoMoreConcurrentTasks/i)?.[0].toLowerCase()
+    const concurrent = code === 'concurrent_task_limit_reached' || code === 'NoMoreConcurrentTasks' || legacyCode === 'nomoreconcurrenttasks'
+    if (concurrent || code === 'pending_task_limit_reached' || code === 'NoMorePendingTasks' || legacyCode === 'nomorependingtasks') {
       return fail(MESHY_ID, 'concurrency_limited', 'The Meshy task queue of this account is full. The task continues when another one finishes.', {
         ...facts,
-        code,
+        code: code ?? (concurrent ? 'NoMoreConcurrentTasks' : 'NoMorePendingTasks'),
         messageZh: 'Meshy 账号的任务队列已满，将在有任务完成后继续。',
         messageJa: 'Meshy アカウントのタスクキューがいっぱいです。実行中のタスクが完了したら続行します。'
       })
@@ -393,7 +394,7 @@ function newHandle(request: ResolvedCloudRequest, facts: PlanFacts, taskId: stri
 async function fetchBalance(ctx: ProviderContext): Promise<number> {
   const reply = await sendRead(ctx, {
     provider: MESHY_ID,
-    url: `${baseUrl(ctx)}/v1/balance`,
+    url: `${baseUrl(ctx)}/v2/balance`,
     headers: await authHeaders(ctx, false),
     timeoutMs: READ_TIMEOUT_MS
   })
@@ -421,12 +422,13 @@ async function create(ctx: ProviderContext, plan: WirePlan): Promise<string> {
   if (kind === 'ok') {
     const parsed = createResponseSchema.safeParse(reply.json)
     if (!parsed.success) throw indeterminateFailure(MESHY_ID, noTaskId, { httpStatus: reply.status })
-    return parsed.data.result
+    return parsed.data
   }
   if (kind === 'indeterminate') throw indeterminateFailure(MESHY_ID, `HTTP ${reply.status}`, { httpStatus: reply.status })
 
   const failure = httpFailure(reply, ctx.clock.now())
-  if (failure.error.provider?.code === 'NoMoreConcurrentTasks') {
+  const code = failure.error.provider?.code
+  if (code === 'NoMoreConcurrentTasks' || code === 'concurrent_task_limit_reached') {
     // an empty balance can answer as a full queue
     try {
       if ((await fetchBalance(ctx)) <= 0) {
@@ -434,7 +436,7 @@ async function create(ctx: ProviderContext, plan: WirePlan): Promise<string> {
           messageZh: 'Meshy 积分不足，请充值后重试。',
           messageJa: 'Meshy のクレジットが不足しています。チャージしてからもう一度お試しください。',
           httpStatus: reply.status,
-          code: 'NoMoreConcurrentTasks',
+          code,
           providerMessage: failure.error.provider?.message ?? null
         })
       }
@@ -445,10 +447,14 @@ async function create(ctx: ProviderContext, plan: WirePlan): Promise<string> {
   throw failure
 }
 
-async function getTask(ctx: ProviderContext, handle: TaskHandle, data: MeshyHandleData): Promise<HttpReply> {
+function taskUrl(ctx: ProviderContext, taskId: string): string {
+  return `${baseUrl(ctx)}/v2/tasks/${encodeURIComponent(taskId)}`
+}
+
+async function getTask(ctx: ProviderContext, taskId: string): Promise<HttpReply> {
   return sendRead(ctx, {
     provider: MESHY_ID,
-    url: `${baseUrl(ctx)}${FAMILY_PATH[data.family]}/${encodeURIComponent(handle.taskId)}`,
+    url: taskUrl(ctx, taskId),
     headers: await authHeaders(ctx, false),
     timeoutMs: READ_TIMEOUT_MS
   })
@@ -457,7 +463,7 @@ async function getTask(ctx: ProviderContext, handle: TaskHandle, data: MeshyHand
 function echoOf(request: ResolvedCloudRequest): ReconcileEcho | null {
   if (request.op === 'text_to_3d') return { field: 'prompt', value: request.prompt }
   if (request.op === 'animate' && request.textMotion != null) return { field: 'prompt', value: request.textMotion.prompt.trim() }
-  if (request.op === 'texture' && request.prompt.kind === 'text') return { field: 'text_style_prompt', value: request.prompt.text }
+  if (request.op === 'texture' && request.prompt.kind === 'text') return { field: 'texture_prompt', value: request.prompt.text }
   return null
 }
 
@@ -575,7 +581,7 @@ export function createMeshyProvider(options: MeshyProviderOptions = {}): Model3d
 
     async poll(handle: TaskHandle, ctx: ProviderContext): Promise<TaskSnapshot> {
       const data = dataOf(handle)
-      const reply = await getTask(ctx, handle, data)
+      const reply = await getTask(ctx, handle.taskId)
       if (reply.status === 404) return strike(handle, data, 'missed', ctx.clock.now())
       if (!reply.ok) {
         const failure = httpFailure(reply, ctx.clock.now())
@@ -626,7 +632,6 @@ export function createMeshyProvider(options: MeshyProviderOptions = {}): Model3d
       const data = dataOf(handle)
       const clipTaskId = data.family === 'text-to-motion' && data.stage === 'motion' ? handle.taskId : data.stage === 'apply' ? (data.motionTaskId ?? null) : null
       if (clipTaskId === null) return null
-      const clip: MeshyHandleData = { ...data, family: 'text-to-motion', stage: 'motion' }
       const gone = (): AppFailure =>
         fail(MESHY_ID, 'not_found', `Meshy no longer has the clip task ${clipTaskId}`, {
           messageZh: `Meshy 中已不存在此动作片段任务（${clipTaskId}）`,
@@ -650,12 +655,12 @@ export function createMeshyProvider(options: MeshyProviderOptions = {}): Model3d
           retryable: true
         })
       const read = async (): Promise<{ url: string; format: string }> => {
-        const reply = await getTask(ctx, { ...handle, taskId: clipTaskId }, clip)
+        const reply = await getTask(ctx, clipTaskId)
         if (reply.status === 404) throw gone()
         if (!reply.ok) throw httpFailure(reply, ctx.clock.now())
         const parsed = taskSchema.safeParse(reply.json)
         if (!parsed.success) throw fail(MESHY_ID, 'provider', 'Meshy returned an unreadable clip task.', { messageZh: '无法读取 Meshy 返回的动作片段任务。', messageJa: 'Meshy から返されたモーションクリップのタスクを読み取れませんでした。', requestId: clipTaskId, retryable: true })
-        const result = parsed.data.result ?? {}
+        const result = parsed.data.output ?? parsed.data.result ?? {}
         const url = typeof result['motion_url'] === 'string' && result['motion_url'].length > 0 ? result['motion_url'] : null
         if (url === null) {
           const until = typeof parsed.data.expires_at === 'number' ? parsed.data.expires_at : null
@@ -687,8 +692,8 @@ export function createMeshyProvider(options: MeshyProviderOptions = {}): Model3d
     },
 
     async cancel(handle: TaskHandle, ctx: ProviderContext): Promise<CancelOutcome> {
-      const data = dataOf(handle)
-      const reply = await getTask(ctx, handle, data)
+      dataOf(handle)
+      const reply = await getTask(ctx, handle.taskId)
       if (reply.status === 404) return 'too_late'
       if (!reply.ok) throw httpFailure(reply, ctx.clock.now())
       const parsed = taskSchema.safeParse(reply.json)
@@ -696,7 +701,7 @@ export function createMeshyProvider(options: MeshyProviderOptions = {}): Model3d
       const deleted = await sendRead(ctx, {
         provider: MESHY_ID,
         method: 'DELETE',
-        url: `${baseUrl(ctx)}${FAMILY_PATH[data.family]}/${encodeURIComponent(handle.taskId)}`,
+        url: taskUrl(ctx, handle.taskId),
         headers: await authHeaders(ctx, false),
         timeoutMs: READ_TIMEOUT_MS
       })
@@ -732,7 +737,7 @@ export function createMeshyProvider(options: MeshyProviderOptions = {}): Model3d
       for (let page = 1; page <= RECONCILE_MAX_PAGES && !ended; page++) {
         const reply = await sendRead(ctx, {
           provider: MESHY_ID,
-          url: `${baseUrl(ctx)}${FAMILY_PATH[facts.family]}?page_num=${page}&page_size=${RECONCILE_PAGE_SIZE}&sort_by=-created_at`,
+          url: `${baseUrl(ctx)}/v2/tasks?type=${FAMILY_TASK_TYPE[facts.family]}&page_num=${page}&page_size=${RECONCILE_PAGE_SIZE}&sort_by=-created_at`,
           headers,
           timeoutMs: READ_TIMEOUT_MS
         })
@@ -746,13 +751,13 @@ export function createMeshyProvider(options: MeshyProviderOptions = {}): Model3d
           horizon = reconcileHorizon(submittedMs, localNowMs, serverNowMs)
         }
         // a short page can be a smaller server-side page size
-        if (list.data.length === 0) {
+        if (list.data.data.length === 0 && list.data.has_more !== true) {
           ended = true
           break
         }
         let added = 0
         let oldest = Number.POSITIVE_INFINITY
-        for (const row of list.data) {
+        for (const row of list.data.data) {
           const parsed = taskSchema.safeParse(row)
           if (!parsed.success) {
             unreadable = true
@@ -769,8 +774,8 @@ export function createMeshyProvider(options: MeshyProviderOptions = {}): Model3d
             oldest = Math.min(oldest, createdAt)
           }
         }
-        if (oldest < horizon && newestFirst) ended = true
-        else if (added === 0) break
+        if (list.data.has_more === false || (oldest < horizon && newestFirst)) ended = true
+        else if (added === 0 && list.data.has_more !== true) break
       }
 
       const refs: Array<[string, string]> = []
@@ -785,7 +790,7 @@ export function createMeshyProvider(options: MeshyProviderOptions = {}): Model3d
         excluded: new Set(excludeTaskIds),
         wantedStage: facts.family === 'text-to-3d' ? (advancing ? 'refine' : 'preview') : null,
         echo: echoOf(request),
-        ...(refs.length === 0 ? {} : { grounds: (task: MeshyTask) => refs.some(([field, id]) => (task as Record<string, unknown>)[field] === id) })
+        ...(refs.length === 0 ? {} : { grounds: (task: MeshyTask) => refs.some(([field, id]) => taskInput(task, field) === id) })
       })
       if (verdict.result === 'not_created') return { result: 'not_created' }
 
@@ -808,7 +813,7 @@ export function createMeshyProvider(options: MeshyProviderOptions = {}): Model3d
         createdAt: isoFromMs(task.created_at),
         status: statusOf(task.status) ?? 'running',
         creditsUsed: typeof task.consumed_credits === 'number' ? task.consumed_credits : null,
-        summary: (echo === null ? undefined : task[echo.field]) || task.type || null
+        summary: (echo === null ? null : taskInput(task, echo.field)) || task.type || null
       }))
       return { result: 'ambiguous', candidates }
     },
@@ -850,7 +855,7 @@ export function createMeshyProvider(options: MeshyProviderOptions = {}): Model3d
     const query = search !== null && search.trim().length > 0 ? `?search=${encodeURIComponent(search.trim())}` : ''
     const reply = await sendRead(ctx, {
       provider: MESHY_ID,
-      url: `${baseUrl(ctx)}/v1/animations/library${query}`,
+      url: `${baseUrl(ctx)}/v2/animations/library${query}`,
       headers: await authHeaders(ctx, false),
       timeoutMs: READ_TIMEOUT_MS
     })

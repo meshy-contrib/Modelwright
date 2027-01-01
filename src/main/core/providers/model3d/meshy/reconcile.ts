@@ -12,8 +12,14 @@ const SETTLED_MS = 10 * 60_000
 export const MAX_CANDIDATES = 20
 
 export interface ReconcileEcho {
-  field: 'prompt' | 'text_style_prompt'
+  field: 'prompt' | 'texture_prompt'
   value: string
+}
+
+export function taskInput(task: MeshyTask, field: string): string | null {
+  const legacy = field === 'texture_prompt' ? 'text_style_prompt' : field
+  const value = task.input?.[field] ?? task.input?.[legacy] ?? task[field] ?? task[legacy]
+  return typeof value === 'string' ? value : null
 }
 
 export interface ReconcileEvidence {
@@ -62,18 +68,18 @@ export function judgeReconcile(evidence: ReconcileEvidence): ReconcileVerdict {
   const eligible = evidence.tasks.filter((task) => {
     if (evidence.excluded.has(task.id)) return false
     if (wantedStage !== null) {
-      const marker = `${task.type ?? ''} ${task.mode ?? ''}`.toLowerCase()
+      const marker = `${task.type ?? ''} ${taskInput(task, 'mode') ?? ''}`.toLowerCase()
       if (/preview|refine/.test(marker) && !marker.includes(wantedStage)) return false
     }
     if (echo !== null) {
-      const echoed = task[echo.field]
-      if (typeof echoed === 'string' && echoed.length > 0 && echoed !== echo.value) return false
+      const echoed = taskInput(task, echo.field)
+      if (echoed !== null && echoed.length > 0 && echoed !== echo.value) return false
     }
     return true
   })
 
   const createdAt = (task: MeshyTask): number | null => (typeof task.created_at === 'number' ? task.created_at : null)
-  const proves = (task: MeshyTask): boolean => echo !== null && task[echo.field] === echo.value
+  const proves = (task: MeshyTask): boolean => echo !== null && taskInput(task, echo.field) === echo.value
   const near = eligible.filter((task) => {
     const at = createdAt(task)
     return at !== null && at >= anchor - NEAR_BEFORE_MS && at <= anchor + NEAR_AFTER_MS

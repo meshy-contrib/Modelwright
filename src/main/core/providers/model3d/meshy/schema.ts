@@ -8,9 +8,21 @@ const optionalString = z.string().nullish().catch(undefined)
 const optionalNumber = z.number().nullish().catch(undefined)
 const urlMap = z.record(z.string(), z.unknown()).nullish().catch(undefined)
 
-export const createResponseSchema = z.looseObject({ result: z.string().min(1) })
+export const modelOutputFields = {
+  model_urls: urlMap,
+  texture_urls: z.array(z.record(z.string(), z.unknown())).nullish().catch(undefined),
+  thumbnail_url: optionalString,
+  alpha_thumbnail_url: optionalString,
+  thumbnail_urls: urlMap
+}
 
-export const errorBodySchema = z.looseObject({ message: optionalString })
+const taskId = z.string().min(1)
+export const createResponseSchema = z.union([
+  z.object({ id: taskId }).transform(({ id }) => id),
+  z.object({ result: taskId }).transform(({ result }) => result)
+])
+
+export const errorBodySchema = z.looseObject({ type: optionalString, code: optionalString, message: optionalString })
 
 /** `type` is always present, `code` only when there is detail. */
 const taskErrorSchema = z.looseObject({ type: optionalString, code: optionalString, message: optionalString }).nullish().catch(undefined)
@@ -27,20 +39,17 @@ export const taskSchema = z.looseObject({
   finished_at: optionalNumber,
   expires_at: optionalNumber,
   consumed_credits: optionalNumber,
+  input: urlMap,
+  output: urlMap,
   prompt: optionalString,
   text_style_prompt: optionalString,
   task_error: taskErrorSchema,
-  model_urls: urlMap,
-  texture_urls: z.array(z.record(z.string(), z.unknown())).nullish().catch(undefined),
-  thumbnail_url: optionalString,
-  alpha_thumbnail_url: optionalString,
-  thumbnail_urls: urlMap,
+  ...modelOutputFields,
   result: z.record(z.string(), z.unknown()).nullish().catch(undefined)
 })
 export type MeshyTask = z.infer<typeof taskSchema>
 
-/** `GET <family>?page_num&page_size&sort_by`: a bare array of tasks. */
-export const taskListSchema = z.array(z.unknown())
+export const taskListSchema = z.object({ data: z.array(z.unknown()), has_more: z.boolean().optional() })
 
 export const balanceSchema = z.looseObject({ balance: z.number() })
 

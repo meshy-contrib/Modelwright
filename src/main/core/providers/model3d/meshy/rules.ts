@@ -485,7 +485,7 @@ function checkConvert(req: ConvertRequest, log: IssueLog, upstream: UpstreamFact
   req.targetFaces = clampFaces(req.targetFaces, 'targetFaces', log)
 
   if (convertNeedsRemesh(req)) {
-    // quads and face limits run on /v1/remesh, which accepts fewer source tasks than /v1/convert
+    // quads and face limits run on /v2/remesh, which accepts fewer source tasks than /v2/convert
     const source = req.source
     const chainedOp = source.kind === 'task' ? source.handle.op : source.kind === 'provider' ? null : (upstream?.op ?? null)
     const offered = MESHY_CATALOG.opCaps.convert?.source.taskOps ?? []
